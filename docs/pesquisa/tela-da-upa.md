@@ -4,6 +4,10 @@ Observada em 26/11/2026, só lendo a página: nenhum clique em gravar, nenhum PO
 real) foram lidos só os ids, os rótulos e o formato dos campos, nunca os valores. O formato do cadastro veio do paciente
 teste (261622, fictício).
 
+As seções "A tela", "O cadastro" e "A unidade logada" registram o que se viu antes do Favorito novo: onde dizem "o
+Favorito de hoje", é o de antes de 26/11/2026. O Favorito de agora aceita a tela da UPA, lê a data de nascimento fora
+de fieldset e confere a unidade pelo Estabelecimento do topo (ADR 0012), como conta a seção "O Favorito novo na UPA".
+
 ## A tela
 
 - URL: `/saude/receptions/{recepção}/clinical_attendances/{atendimento}/edit`, título "Atendimentos de Consultório".

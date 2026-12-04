@@ -1,7 +1,35 @@
 # Estado do projeto
 
-Atualizado em 27/11/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0013. Ao
+Atualizado em 04/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0013. Ao
 fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
+
+## Onde paramos
+
+Em 04/12/2026, o Prescritor informou que o Receituário publicado (`34aef26`), com a busca dos Padrões, está
+funcionando perfeitamente. Não há trabalho pela metade: o próximo passo sai das Pendências, no fim deste arquivo, ou de
+um pedido novo do Prescritor.
+
+## A proposta
+
+A auditoria do iSaúde de 12 e 13/11/2026 (`Backup/`, fora do git) mostrou que o receituário do próprio iSaúde não
+atende às normas nem ao trabalho:
+- os controlados das listas A e B saem na receita comum;
+- não existe o tipo antimicrobiano;
+- as Vias mudam de tela para tela;
+- o modelo gasta folhas, e só a Nobe pode mudá-lo.
+
+O Receituário resolve isso sem mexer no iSaúde:
+- o Favorito lê o paciente aberto no iSaúde, só com GET, e abre a página com os dados;
+- a página monta a Receita de alta com as regras das normas (Lei 5.991/1973, Portaria 344/1998, RDC 471/2021, IN
+  360/2025). Ela separa os itens por Tipo de receituário, calcula a Quantidade a dispensar e escreve a Frase. Também
+  bloqueia o que não pode sair: o Controle Especial sem CPF, o tratamento acima do limite sem justificativa e o que exige
+  Notificação de Receita;
+- o impresso é compacto, com as Vias certas de cada tipo;
+- o Texto para colar vai para o Receituário Manual do iSaúde, e a Renovação o lê de volta numa próxima consulta;
+- os Padrões e a busca deles poupam a digitação dos medicamentos de uso comum, e o Prescritor confere cada um antes de
+  acrescentá-lo.
+
+Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 
 ## Os objetivos
 
@@ -14,7 +42,7 @@ fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
   só de adulto, de 12 anos para cima.
 - **O atendimento da USF** (27/11/2026, publicado): a lista dos Padrões começa fechada, para o Novo item ficar à vista
   (ADR 0013).
-- **A busca dos Padrões** (27/11/2026): achar o Padrão pelo nome, sem abrir nem percorrer a lista.
+- **A busca dos Padrões** (27/11/2026, publicado): achar o Padrão pelo nome, sem abrir nem percorrer a lista.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
   pediatria continua no Novo item, com a dose digitada pelo Prescritor, como sempre.
 
@@ -24,8 +52,8 @@ fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
    Favorito confere o nome logado e o Estabelecimento do topo, lê o paciente na tela e no cadastro (só GET), abre a
    página e manda os dados por `postMessage`. Nada é gravado no iSaúde.
 2. A página confere a mensagem (`src/mensagem.js`) e mostra o paciente. Sem o Favorito, ela abre na demonstração.
-3. O Prescritor monta os Itens pelo Renovar (cola o Texto para colar de uma Receita anterior), pelo quadro Padrões ou
-   pelo Novo item (busca no catálogo). A cada mudança, a Montagem (`montarReceita`) separa as Receitas por Tipo de
+3. O Prescritor monta os Itens pelo Renovar (cola o Texto para colar de uma Receita anterior), pelo quadro Padrões (a
+   busca "Buscar Padrão" ou a lista por Grupo) ou pelo Novo item (busca no catálogo). A cada mudança, a Montagem (`montarReceita`) separa as Receitas por Tipo de
    receituário, calcula a Quantidade, escreve a Frase e aponta erros e bloqueios.
 4. Imprimir sai pelo impresso da página. Copiar texto dá o Texto para colar, que o Prescritor cola no iSaúde; a
    Renovação lê esse texto de volta numa próxima consulta (ADR 0008).
@@ -54,6 +82,7 @@ fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 | `docs/estado-do-projeto.md` | Este arquivo. |
 | `.claude/launch.json` | O servidor local na porta 8123. Fica fora do git (`.git/info/exclude`). |
 | `Backup/` | A auditoria do iSaúde de 12 e 13/11/2026 (como o iSaúde gera os PDFs, os achados, as amostras). Fica fora do git (`/Backup/` no `.git/info/exclude` deste computador). Para entendê-la, ler primeiro `Backup/README.md` e `Backup/CONTEXTO-PARA-CLAUDE.md`. |
+| `receituario-publico-main/` | Uma cópia antiga, o download de 19/11/2026, igual ao 1º commit (`1be829e`). Fica fora do git (`.git/info/exclude`) e pode ser apagada. |
 
 ## Como o código está montado
 
@@ -186,6 +215,10 @@ Em 27/11/2026, depois, a pedido do Prescritor:
   - o botão do título voltou a ocupar a linha toda, menos a busca;
   - o texto deste arquivo e o comentário de `src/busca.js`.
 
+Em 04/12/2026, a pedido do Prescritor, antes de um /clear: este arquivo foi consolidado com a proposta, o ponto em que
+paramos e as Pendências separadas entre o que se confere no iSaúde e o que se faz no código. `docs/pesquisa/tela-da-upa.md`
+ganhou uma nota sobre as seções escritas antes do Favorito novo.
+
 Conferido no iSaúde:
 
 - Em 27/11/2026, o Prescritor confirmou que o Favorito publicado funciona na SOAP e na Renovação de receita (nova e em
@@ -193,33 +226,40 @@ Conferido no iSaúde:
 - Na USF, o Estabelecimento do topo bate com o nome de unidade que já se usava no Favorito.
 - A Receita pediátrica pelo Novo item foi conferida no motor, para uma criança de 4 anos (amoxicilina suspensão e
   paracetamol gotas): saiu sem erros e sem o quadro Padrões.
+- Em 04/12/2026, o Prescritor informou que o Receituário publicado (`34aef26`), com a busca dos Padrões, está
+  funcionando perfeitamente.
 
 ## Pendências
+
+A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, nunca valores do paciente.
 
 - **A UAI:** acrescentar a unidade no Favorito, com o Nome no iSaúde
   "UPA UNIDADE DE PRONTO ATENDIMENTO DE BRUMADINHO - UAI PIEDADE" e os dados da UAI para o cabeçalho. A conferência é o
   primeiro atendimento real lá, porque o paciente teste não tem atendimento na UPA e criar um seria gravar no iSaúde.
   Nele, o Prescritor confere os dados do paciente, o quadro Padrões, a colagem no Receituário Manual e o impresso, e
   conta o resultado. Registrar em `docs/pesquisa/tela-da-upa.md` só o que funcionou ou não, nunca valores do paciente.
+- **O alerta sem data de nascimento:** só aparece com um paciente sem data, pelo Favorito (todos os pacientes fictícios
+  da demonstração têm a data). Conferir que ele sai na linha dele, entre o título e a busca.
+- **A renovação em Consultar** (`/saude/prescription_renewals/{n}`): o Favorito a aceita, mas ainda não foi conferida
+  no iSaúde.
+- **"Nova" em "Renovação de receita (nova e em Editar)":** perguntar ao Prescritor o que conferiu, porque o
+  Favorito não aceita `/new`.
+
+A fazer no código e nos documentos:
+
 - **A unidade com Setor:** o Favorito já aceita a linha inteira do topo, "{Estabelecimento} - {Setor}", e, com dois
   nomes que servem, fica com o mais longo. Isso separa a UAI da UPA central. Mas não há teste desse caso, a ajuda de
   "Criar o favorito" ainda diz "antes do ' - '", e o ADR 0012 fala só do Estabelecimento.
 - **A renovação nova antes de salvar:** o Favorito não aceita a página `/saude/prescription_renewals/new`.
-- **"Nova" em "Renovação de receita (nova e em Editar)":** perguntar ao Prescritor o que conferiu, porque o
-  Favorito não aceita `/new`.
 - **Leitor de tela:** a página nunca foi testada com NVDA ou JAWS.
 - **Revisão automática:** nunca rodou. O Lighthouse roda pelo F12 do Chrome (aba Lighthouse), sem baixar nada; o axe
   exige download, com o OK do Prescritor.
-- **A busca dos Padrões de verdade:** conferir na USF e na UAI, pelo Favorito, num atendimento.
-- **A renovação em Consultar** (`/saude/prescription_renewals/{n}`): o Favorito a aceita, mas ainda não foi conferida
-  no iSaúde.
-- **A lista dos Padrões fechada na USF de verdade:** conferir num atendimento, e conferir o alerta sem data de
-  nascimento, que a demonstração não mostra (todos os pacientes fictícios têm a data).
 - **Ainda não entram:** a beclometasona (precisa do gerador do catálogo), a benzidamina, o naratriptano e o
   levofloxacino 750 mg.
 - **A tabela dos Padrões:** `docs/padroes-para-conferir.md` foi gerado por um script de rascunho, que não está no
   repositório. Ao mudar um Padrão, atualize a tabela à mão junto com `dados/padroes.js`.
-- **Os branches `prescritor-da-upa` e `estado-do-projeto`:** estão todos na `main` e podem ser apagados.
+- **A limpeza:** os branches `prescritor-da-upa`, `estado-do-projeto` e `busca-dos-padroes` já estão na `main` e podem
+  ser apagados. A pasta `receituario-publico-main/` também pode ser apagada.
 
 ## Regras que valem sempre
 
@@ -232,6 +272,8 @@ Conferido no iSaúde:
   Prescritor, entra no repositório. A pasta `Backup/` (a auditoria do iSaúde de 12 e 13/11/2026) nunca entra no git.
 - **O estilo:** texto de tela, de documento e de commit em português, com os termos do `CONTEXT.md`. Commit de uma
   frase, sem prefixo. O próximo ADR é o 0014.
+- **Conferir a tela no navegador:** os testes do Node cobrem só `src/`. O que é da tela (mouse, teclado, foco, rolagem,
+  zoom) se confere no navegador do app, com o servidor local, medindo na página, como nas revisões de 27/11/2026.
 
 ## O que ficou no "prescritor"
 
