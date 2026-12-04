@@ -67,6 +67,8 @@ O paciente teste não tem atendimento na UPA, e criar um seria gravar no iSaúde
 novo fica para a SOAP do paciente teste na USF, logado lá, que confere também a unidade pelo topo na USF. Na UPA, a
 primeira conferência de ponta a ponta é o primeiro uso real, pelo Prescritor, depois de publicado.
 
+Em 04/12/2026, o Prescritor informou que o Receituário está funcionando na UAI, pelo Favorito.
+
 ## As Receitas Padrões do próprio iSaúde
 
 - O iSaúde já tem "Receitas Padrões" (`/saude/standard_medical_prescriptions`): descrição, unidade, especialidade,

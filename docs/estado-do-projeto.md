@@ -6,8 +6,8 @@ fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 ## Onde paramos
 
 Em 04/12/2026, o Prescritor informou que o Receituário publicado (`34aef26`), com a busca dos Padrões, está
-funcionando perfeitamente. Não há trabalho pela metade: o próximo passo sai das Pendências, no fim deste arquivo, ou de
-um pedido novo do Prescritor.
+funcionando perfeitamente, na USF e na UAI. Não há trabalho pela metade: o próximo passo sai das Pendências, no fim
+deste arquivo, ou de um pedido novo do Prescritor.
 
 ## A proposta
 
@@ -36,7 +36,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **O Receituário:** uma página estática que monta e imprime a Receita de alta a partir do paciente aberto no iSaúde,
   com as regras das normas sanitárias: Tipo de receituário, Quantidade a dispensar e Vias. Nada do paciente sai da
   memória da página: sem armazenamento, sem URL e sem rede (a política da página tem `connect-src 'none'`).
-- **O prescritor da UPA** (26 e 27/11/2026, publicado; falta a conferência na UAI, nas Pendências): levar o
+- **O prescritor da UPA** (26 e 27/11/2026, publicado; conferido pelo Prescritor na UAI em 04/12/2026): levar o
   Receituário à tela de atendimento da UPA, a "UAI" (Setor UAI PIEDADE da UPA de Brumadinho), com o quadro Padrões, que
   traz os medicamentos de uso comum com Dose, Posologia, duração e Quantidade definidas pelo Prescritor. Os Padrões são
   só de adulto, de 12 anos para cima.
@@ -217,7 +217,8 @@ Em 27/11/2026, depois, a pedido do Prescritor:
 
 Em 04/12/2026, a pedido do Prescritor, antes de um /clear: este arquivo foi consolidado com a proposta, o ponto em que
 paramos e as Pendências separadas entre o que se confere no iSaúde e o que se faz no código. `docs/pesquisa/tela-da-upa.md`
-ganhou uma nota sobre as seções escritas antes do Favorito novo.
+ganhou uma nota sobre as seções escritas antes do Favorito novo. Depois, o Prescritor informou que a UAI também está
+funcionando, e ela saiu das Pendências.
 
 Conferido no iSaúde:
 
@@ -228,16 +229,13 @@ Conferido no iSaúde:
   paracetamol gotas): saiu sem erros e sem o quadro Padrões.
 - Em 04/12/2026, o Prescritor informou que o Receituário publicado (`34aef26`), com a busca dos Padrões, está
   funcionando perfeitamente.
+- Em 04/12/2026, o Prescritor informou também que o Receituário está funcionando na UAI, pelo Favorito, na tela de
+  atendimento da UPA.
 
 ## Pendências
 
 A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, nunca valores do paciente.
 
-- **A UAI:** acrescentar a unidade no Favorito, com o Nome no iSaúde
-  "UPA UNIDADE DE PRONTO ATENDIMENTO DE BRUMADINHO - UAI PIEDADE" e os dados da UAI para o cabeçalho. A conferência é o
-  primeiro atendimento real lá, porque o paciente teste não tem atendimento na UPA e criar um seria gravar no iSaúde.
-  Nele, o Prescritor confere os dados do paciente, o quadro Padrões, a colagem no Receituário Manual e o impresso, e
-  conta o resultado. Registrar em `docs/pesquisa/tela-da-upa.md` só o que funcionou ou não, nunca valores do paciente.
 - **O alerta sem data de nascimento:** só aparece com um paciente sem data, pelo Favorito (todos os pacientes fictícios
   da demonstração têm a data). Conferir que ele sai na linha dele, entre o título e a busca.
 - **A renovação em Consultar** (`/saude/prescription_renewals/{n}`): o Favorito a aceita, mas ainda não foi conferida
