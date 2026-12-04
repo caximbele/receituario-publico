@@ -209,7 +209,7 @@ function periodoDeDispensacaoPadrao(nomeDoTipo) {
 // existe, limita a regra aos Produtos cuja Unidade de fornecimento tem o conteúdo nessa unidade.
 const FORMAS = [
   { forma: /^(creme|pomada|gel|locao|xampu|solucao topica)\b/, unidades: ['aplicação'], semConversao: true },
-  { forma: /inj|^amp\b|^carpule\b/, unidades: ['ml', 'ampola', 'frasco-ampola', 'UI'] },
+  { forma: /inj|^amp\b|^carpule\b/, unidades: ['ml', 'ampola', 'frasco-ampola', 'seringa', 'UI'] },
   { forma: /^comp(rimido)?\b/, unidades: ['comprimido'] },
   { forma: /^cap(sula)?\b/, unidades: ['cápsula'] },
   { forma: /^dragea\b/, unidades: ['drágea'] },
@@ -802,7 +802,8 @@ function principiosRepetidos(montados) {
 // Os tetos da Dose por Tomada (spec da Fase 3, 4.1; tetos do usuário de 16/11/2026): acima deles, um alerta, e a Receita
 // sai. A gota e o ml dependem da Via de administração: a gota no nariz, no olho e no ouvido (19, 20 e 21) tem o teto de
 // 4, e por outra Via, o da oral; o ml tem o da oral (0) e o de toda Via parenteral, e por outra Via não tem teto. A UI só
-// tem teto na insulina (decisão do usuário de 19/11/2026), e a aplicação, nenhum.
+// tem teto na insulina (decisão do usuário de 19/11/2026), e a aplicação, nenhum. A seringa tem o teto da ampola
+// (decisão do Prescritor de 04/12/2026, ADR 0014).
 const VIAS_DA_GOTA_CONTADA = [19, 20, 21];
 const VIAS_PARENTERAIS = [1, 7, 11, 12, 13, 14, 15, 17, 23];
 const TETOS_DA_DOSE = {
@@ -810,7 +811,7 @@ const TETOS_DA_DOSE = {
   gota: (via) => (VIAS_DA_GOTA_CONTADA.includes(via) ? 4 : 60),
   ml: (via) => (via === 0 ? 30 : VIAS_PARENTERAIS.includes(via) ? 10 : null),
   UI: (_via, insulina) => (insulina ? 100 : null),
-  ampola: 2, 'frasco-ampola': 2, sachê: 2, envelope: 2, supositório: 2, óvulo: 2, adesivo: 2,
+  ampola: 2, seringa: 2, 'frasco-ampola': 2, sachê: 2, envelope: 2, supositório: 2, óvulo: 2, adesivo: 2,
 };
 function tetoDaDose(unidade, viaAdministracao, insulina) {
   const teto = TETOS_DA_DOSE[unidade] ?? null;

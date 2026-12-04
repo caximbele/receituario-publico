@@ -1,4 +1,5 @@
-// As formas que entraram no motor para os Padrões da UPA: loção, xampu, solução tópica, solução e o envelope.
+// As formas que entraram no motor para os Padrões da UPA: loção, xampu, solução tópica, solução e o envelope. E a
+// seringa, Unidade de dose dos injetáveis (ADR 0014).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import catalogo from '../dados/catalogo.js';
@@ -64,4 +65,35 @@ test('o soro em ml se converte em frascos de 250 ml', () => {
     posologia: { tipo: 'vezes_ao_dia', vezes: 4 }, duracao: { valor: 7, unidade: 'dia' },
   };
   assert.match(montarReceita(entrada([item])).itens[0].frase, /Quantidade: 05 frascos de 250 ml/);
+});
+
+const ENOXAPARINA_40 = 'BR0272645';
+
+test('enoxaparina em seringa', () => {
+  const item = {
+    produto: ENOXAPARINA_40, dose: { valor: '1', unidade: 'seringa' }, viaAdministracao: 23,
+    posologia: { tipo: 'vezes_ao_dia', vezes: 1 }, duracao: { valor: 10, unidade: 'dia' },
+  };
+  const montada = montarReceita(entrada([item]));
+  assert.equal(montada.itens[0].frase, 'Enoxaparina sódica 40 mg — solução injetável. Aplicar 01 seringa por via subcutânea, '
+    + '1 vez ao dia, por 10 dias. Quantidade: 10 seringas de 0,4 ml.');
+  const renovado = renovar(textoParaColar(montada), entrada([])).itens[0];
+  assert.equal(montarReceita(entrada([renovado])).itens[0].frase, montada.itens[0].frase);
+});
+
+test('seringa acima de 2 por Tomada', () => {
+  const item = { produto: ENOXAPARINA_40, dose: { valor: '3', unidade: 'seringa' }, viaAdministracao: 23, posologia: { tipo: 'dose_unica' } };
+  const { erros, alertas } = montarReceita(entrada([item])).itens[0];
+  assert.deepEqual(erros, []);
+  assert.deepEqual(alertas.map((a) => a.mensagem), ['A Dose de 3 seringas passa de 2 por Tomada: confira.']);
+});
+
+test('texto livre em seringa', () => {
+  const item = {
+    textoLivre: 'Remedio inexistente 10 mg', unidadeFornecimento: 'seringa', dose: { valor: '1', unidade: 'seringa' },
+    viaAdministracao: 14, posologia: { tipo: 'dose_unica' }, quantidadeDispensar: '1',
+  };
+  const { erros, frase } = montarReceita(entrada([item])).itens[0];
+  assert.deepEqual(erros, []);
+  assert.match(frase, /Aplicar 01 seringa por via intramuscular, dose única\. Quantidade: 01 seringa\.$/);
 });
