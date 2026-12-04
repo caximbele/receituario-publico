@@ -21,8 +21,8 @@ do `.claude/launch.json`, na porta 8123.
 
 **Execução:** uma Task por sessão, com `/clear` entre elas, na ordem Task 2, Task 3, Task 1 e Task 4. A Task 3 usa a
 seringa da Task 2, a Task 1 espera a pesquisa no CATMAT, e a Task 4 revisa tudo. No começo de cada sessão, ler
-`docs/estado-do-projeto.md`, o `CONTEXT.md` e este plano; os documentos do planejamento ainda sem commit são esperados.
-No fim de cada Task, marcar os passos dela aqui e pôr este arquivo no commit dela.
+`docs/estado-do-projeto.md`, o `CONTEXT.md` e este plano. No fim de cada Task, marcar os passos dela aqui e pôr este
+arquivo no commit dela.
 
 ### Decisões
 

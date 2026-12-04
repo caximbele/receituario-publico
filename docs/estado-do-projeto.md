@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 04/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0013. Ao
+Atualizado em 04/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0014. Ao
 fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 
 ## Onde paramos
@@ -8,6 +8,15 @@ fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 Em 04/12/2026, o Prescritor informou que o Receituário publicado (`34aef26`), com a busca dos Padrões, está
 funcionando perfeitamente, na USF e na UAI. Não há trabalho pela metade: o próximo passo sai das Pendências, no fim
 deste arquivo, ou de um pedido novo do Prescritor.
+
+Depois, ainda em 04/12/2026, o Prescritor pediu a avaliação das ampolas intramusculares que a página recusa. O achado
+está nas Pendências, em "As ampolas que a página recusa". As decisões, tomadas com ele no mesmo dia, estão no ADR 0014
+e no plano `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md`, executado uma Task por sessão, na ordem
+2, 3, 1 e 4: os passos feitos estão marcados nele. A conferência das linhas no CATMAT está em
+`docs/pesquisa/catmat-das-linhas-recusadas.md`.
+
+Ainda em 04/12/2026, a Task 2 do plano, a seringa como Unidade de dose, foi feita, revisada e corrigida. Na revisão, o
+Prescritor aceitou que os 5 Produtos em seringa sem conteúdo saiam só em seringa (ADR 0014).
 
 ## A proposta
 
@@ -76,9 +85,11 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `dados/configuracao.js`, `dados/demonstracao.js` | A configuração (a validade da Receita simples de uso contínuo) e os pacientes, o Prescritor e a unidade da demonstração. |
 | `docs/padroes-para-conferir.md` | Os Padrões aprovados, com a Frase de cada um, as notas da revisão e as fontes. |
 | `docs/pesquisa/tela-da-upa.md` | O DOM da tela da UPA, o cadastro do paciente, a unidade logada e o que foi conferido. |
+| `docs/pesquisa/catmat-das-linhas-recusadas.md` | Cada linha que a Montagem recusa pela Unidade de fornecimento, conferida no CATMAT, com a fonte. |
 | `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado, menos a conferência na UPA (os passos não foram marcados). |
+| `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), em execução: uma Task por sessão, com os passos feitos marcados. |
 | `tests/` | Os testes do motor, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
-| `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0013). |
+| `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0014). |
 | `docs/estado-do-projeto.md` | Este arquivo. |
 | `.claude/launch.json` | O servidor local na porta 8123. Fica fora do git (`.git/info/exclude`). |
 | `Backup/` | A auditoria do iSaúde de 12 e 13/11/2026 (como o iSaúde gera os PDFs, os achados, as amostras). Fica fora do git (`/Backup/` no `.git/info/exclude` deste computador). Para entendê-la, ler primeiro `Backup/README.md` e `Backup/CONTEXTO-PARA-CLAUDE.md`. |
@@ -111,7 +122,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **Rodar:** o servidor "receituario" do `.claude/launch.json`, em `http://localhost:8123/`. Os módulos ES não carregam
   em `file://`. O `.claude/` fica só neste computador (`.git/info/exclude`); num clone novo, qualquer servidor HTTP
   estático na porta 8123 serve, de preferência sem cache.
-- **Testar:** `node --test tests/` (Node 26). Em 27/11/2026 eram 103 testes, todos passando.
+- **Testar:** `node --test tests/` (Node 26). Em 04/12/2026 eram 107 testes, todos passando.
 - **O Favorito:** a regra fica em `favorito.js`; os testes simulam os globais do navegador em `tests/favorito.test.js`.
   No iSaúde, ele se confere rodando o mesmo código pelo console da página, com `alert` interceptado e `window.open`
   trocado por uma função que devolve `null`: o código para nas conferências de tela, nome e unidade, sem abrir a
@@ -128,6 +139,13 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **Depois de publicar uma mudança em `favorito.js`:** o Prescritor recria o Favorito na página "Criar o favorito",
   recarregada com Ctrl+F5, e apaga o antigo. O link leva o código dentro, e o Favorito antigo continua com o código
   antigo.
+- **Levar para outro computador:** copiar a pasta inteira, com a pasta oculta `.git`, que leva os commits ainda sem
+  push. Um clone do GitHub não os tem, e o push da `main` publica a página. Fora do git, só a cópia da pasta leva o
+  `.claude/launch.json` e a `Backup/`; a cópia antiga `receituario-publico-main/` pode ficar para trás. Num clone
+  novo, pôr `.claude/` e `/Backup/` no `.git/info/exclude` antes de copiar a `Backup/` para dentro dele. A memória do
+  Claude Code fica no perfil do usuário, fora da pasta, e não vai junto: o que ela guarda está neste arquivo. No outro
+  computador, instalar o Node 26 e o Git e, na sessão nova, pedir para ler este arquivo, o `CONTEXT.md` e o plano em
+  execução. O push pede o login do GitHub, que é do Prescritor.
 
 ## O que foi feito
 
@@ -220,6 +238,22 @@ paramos e as Pendências separadas entre o que se confere no iSaúde e o que se 
 ganhou uma nota sobre as seções escritas antes do Favorito novo. Depois, o Prescritor informou que a UAI também está
 funcionando, e ela saiu das Pendências.
 
+Em 04/12/2026, depois, a pedido do Prescritor:
+
+- **A avaliação das ampolas recusadas** virou, numa conversa de decisões com o Prescritor, o ADR 0014 (o catálogo é
+  corrigido por script, conferido no CATMAT), a pesquisa `docs/pesquisa/catmat-das-linhas-recusadas.md`, o plano das
+  linhas recusadas e, no `CONTEXT.md`, a Unidade de fornecimento e a Unidade de dose.
+- **A Task 2 do plano, a seringa como Unidade de dose:** os injetáveis aceitam ml, ampola, frasco-ampola, seringa e
+  UI, e a seringa tem o teto de 2 por Tomada, como a ampola. O texto livre também aceita a seringa. A enoxaparina 40 mg
+  sai "Aplicar 01 seringa por via subcutânea, 1 vez ao dia, por 10 dias. Quantidade: 10 seringas de 0,4 ml." e volta
+  pela Renovação; conferido na demonstração. Até a Task 3, a lista oferece a seringa a todo injetável, e nos que não
+  são em seringa ela dá "não se calcula em seringas".
+- **A revisão da Task 2**, dos padrões do repositório e da spec, não achou requisito faltando. Ela apontou que os 5
+  Produtos em seringa sem conteúdo (adalimumabe, betainterferona 1a, gosserrelina 3,6 e 10,8 mg, lanreotida) passaram
+  a sair só em seringa, com a Quantidade a dispensar calculada, e o Prescritor aceitou: a Receita antiga deles em ml ou
+  UI não volta pela Renovação. A decisão entrou no ADR 0014, num teste e no plano, que também passou a dizer "Unidade
+  de dose", e não "Unidade" sozinha.
+
 Conferido no iSaúde:
 
 - Em 27/11/2026, o Prescritor confirmou que o Favorito publicado funciona na SOAP e na Renovação de receita (nova e em
@@ -245,6 +279,32 @@ A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, n
 
 A fazer no código e nos documentos:
 
+- **As ampolas que a página recusa** (avaliado em 04/12/2026, passando cada injetável do catálogo pela Montagem, por via
+  intramuscular). 60 Produtos dão "Este Produto ainda não pode ser receitado: a frase não sabe escrever a Unidade de
+  fornecimento": o `fornecimento.tipo` veio do CATMAT com sobras ("frasco-ampola im", "frasco-ampola iv", "ampola 2",
+  "seringa preenchida"). São 38 injetáveis, nenhum na rede. Os de uso na USF e na UAI:
+  - a ceftriaxona: nenhuma das 6 apresentações (250 mg, 500 mg e 1 g, IM e IV) sai;
+  - a paliperidona: nenhuma das 5 seringas sai;
+  - a metoclopramida em "ampola 2": é uma cópia malformada da ampola de 2 ml, que sai;
+  - a hidroxocobalamina 5.000 mcg em "ampola 2": é a única dessa dose (a de 15.000 mcg e as de 1 mg/ml saem).
+
+  As outras ampolas IM comuns saem e voltam pela Renovação: dipirona, diclofenaco, cetoprofeno, prometazina,
+  escopolamina, ondansetrona, dexametasona, betametasona, cianocobalamina, tramadol, benzatina (em frasco-ampola),
+  medroxiprogesterona, noretisterona + estradiol e decanoato de haloperidol. À parte: a lista oferece ml, ampola,
+  frasco-ampola, seringa e UI a todo injetável, e a Unidade de dose que não se calcula dá "não se calcula em…": a
+  benzatina só aceita frasco-ampola, nem ampola nem UI. A seringa como Unidade de dose já foi feita (Task 2). A
+  correção das 60 linhas (Task 1) e a lista só com as Unidades de dose que servem (Task 3) estão no ADR 0014 e no plano
+  de 04/12/2026, em "Onde paramos".
+- **O diclofenaco sódico 75 mg/ml** (BR0271004), em ampola de 3 ml: a página o receita, mas a ampola usual é de 75 mg em
+  3 ml (25 mg/ml). O próprio CATMAT grava "75MG/ML", num item inativo. Em 04/12/2026, o Prescritor decidiu que ele sai
+  do catálogo, na Task 1 do plano das linhas recusadas (ADR 0014).
+- **Linhas que saem, mas contradizem o CATMAT** (achadas na pesquisa de 04/12/2026, fora do plano): o guaco
+  BR0368779-1 e BR0368779-2 sai como xarope a 117,6 mg/ml, e o item do CATMAT é "EXTRATO FLUIDO", sem concentração; a
+  budesonida BR0266701, -1, -3 e -4 sai como suspensão ou solução nasal, e o item é "AEROSSOL NASAL". Ver
+  `docs/pesquisa/catmat-das-linhas-recusadas.md`.
+- **A nebulização:** o fenoterol e o ipratrópio da rede não saem, porque "Solução para nebulização" e "Solução para
+  inalação" não estão na tabela de Unidades de dose (94 Produtos ao todo, nenhum injetável).
+
 - **A unidade com Setor:** o Favorito já aceita a linha inteira do topo, "{Estabelecimento} - {Setor}", e, com dois
   nomes que servem, fica com o mais longo. Isso separa a UAI da UPA central. Mas não há teste desse caso, a ajuda de
   "Criar o favorito" ainda diz "antes do ' - '", e o ADR 0012 fala só do Estabelecimento.
@@ -269,7 +329,11 @@ A fazer no código e nos documentos:
 - **O GitHub Pages é público:** `docs/` e `CONTEXT.md` ficam públicos no push. Nenhum dado de paciente real, nem do
   Prescritor, entra no repositório. A pasta `Backup/` (a auditoria do iSaúde de 12 e 13/11/2026) nunca entra no git.
 - **O estilo:** texto de tela, de documento e de commit em português, com os termos do `CONTEXT.md`. Commit de uma
-  frase, sem prefixo. O próximo ADR é o 0014.
+  frase, sem prefixo. O próximo ADR é o 0015.
+- **As decisões clínicas são do Prescritor:** Doses, Posologias, durações, Quantidades fixas e o que entra ou sai do
+  catálogo. Mostrar a fonte (bula, literatura, CATMAT) e deixar a escolha com ele. Os logins, no iSaúde e no GitHub,
+  também são dele.
+- **Antes de um /clear ou de levar a pasta para outro computador:** completar este arquivo e fazer o commit, sem push.
 - **Conferir a tela no navegador:** os testes do Node cobrem só `src/`. O que é da tela (mouse, teclado, foco, rolagem,
   zoom) se confere no navegador do app, com o servidor local, medindo na página, como nas revisões de 27/11/2026.
 

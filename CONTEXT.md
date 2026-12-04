@@ -14,6 +14,16 @@ _Avoid_: linha, medicação
 Uma apresentação do catálogo do CATMAT: princípio ativo, concentração, forma e Unidade de fornecimento.
 _Avoid_: material, medicamento (para o registro do catálogo)
 
+**Unidade de fornecimento**:
+A embalagem em que a farmácia entrega o Produto, como o CATMAT a descreve (comprimido, frasco, ampola, frasco-ampola,
+seringa), com o conteúdo quando ele o informa. É a palavra da Quantidade a dispensar.
+_Avoid_: embalagem, apresentação (a apresentação é o Produto)
+
+**Unidade de dose**:
+A unidade em que o Prescritor escreve a Dose do Item, como comprimido, ml, gota, ampola, seringa ou UI. Cada forma do
+Produto tem as suas.
+_Avoid_: unidade, sozinha
+
 **Tipo de receituário**:
 A classe da Receita que o Item exige: simples, de antimicrobiano, de agonista de GLP-1 ou de Controle Especial.
 _Avoid_: Tipo de Receita do iSaúde (A, B, Especial, Simples), que é outra classificação
