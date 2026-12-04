@@ -209,6 +209,7 @@ function periodoDeDispensacaoPadrao(nomeDoTipo) {
 // existe, limita a regra aos Produtos cuja Unidade de fornecimento tem o conteúdo nessa unidade.
 const FORMAS = [
   { forma: /^(creme|pomada|gel|locao|xampu|solucao topica)\b/, unidades: ['aplicação'], semConversao: true },
+  // A seringa é Unidade de dose como a ampola (ADR 0014): sem o conteúdo em ml, a Dose sai só nela mesma.
   { forma: /inj|^amp\b|^carpule\b/, unidades: ['ml', 'ampola', 'frasco-ampola', 'seringa', 'UI'] },
   { forma: /^comp(rimido)?\b/, unidades: ['comprimido'] },
   { forma: /^cap(sula)?\b/, unidades: ['cápsula'] },

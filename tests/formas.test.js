@@ -97,3 +97,22 @@ test('texto livre em seringa', () => {
   assert.deepEqual(erros, []);
   assert.match(frase, /Aplicar 01 seringa por via intramuscular, dose única\. Quantidade: 01 seringa\.$/);
 });
+
+// Adalimumabe, betainterferona 1a, gosserrelina 10,8 e 3,6 mg e lanreotida: saíam em ml ou UI, com a Quantidade a
+// dispensar informada, e agora só saem em seringa, como a ampola sem conteúdo (ADR 0014).
+const SERINGAS_SEM_CONTEUDO = ['BR0290058', 'BR0394311', 'BR0268108', 'BR0268109', 'BR0404606'];
+
+test('seringa sem conteúdo só sai em seringa', () => {
+  for (const codigo of SERINGAS_SEM_CONTEUDO) {
+    const montar = (unidade) => montarReceita(entrada([
+      { produto: codigo, dose: { valor: '1', unidade }, viaAdministracao: 23, posologia: { tipo: 'dose_unica' } },
+    ])).itens[0];
+    const seringa = montar('seringa');
+    assert.deepEqual(seringa.erros, [], codigo);
+    assert.match(seringa.frase, /Quantidade: 01 seringa\.$/, codigo);
+    for (const unidade of ['ml', 'UI']) {
+      const mensagem = `Este Produto não se calcula em ${unidade}: escolha outra Unidade de dose.`;
+      assert.deepEqual(montar(unidade).erros, [{ campo: 'unidade', mensagem }], `${codigo} em ${unidade}`);
+    }
+  }
+});

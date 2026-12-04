@@ -54,9 +54,10 @@ No fim de cada Task, marcar os passos dela aqui e pôr este arquivo no commit de
    a linha vira "Cloridrato de hidroxocobalamina" | "2,5 mg/ml" | "Solução injetável" | ampola de 2 ml (o PDM 1779 tem
    AMPOLA 2 ML, e 8 das 10 compras registradas foram nela).
 7. "Seringa preenchida" e as suas variações viram "seringa". A seringa entra nas Unidades de dose dos injetáveis, como a
-   ampola, com o teto de 2 por Tomada.
-8. A lista de Unidade de dose do Produto mostra só as Unidades que servem a ele; com uma só, ela já vem escolhida
-   (`preencherOpcoes`, em `tela.js`, já faz isso). O texto livre continua com todas, e a Renovação não muda.
+   ampola, com o teto de 2 por Tomada. Como a ampola sem conteúdo, a seringa sem conteúdo só sai em seringa (achado na
+   Task 2 e aceito pelo Prescritor em 04/12/2026).
+8. A lista de Unidade de dose do Produto mostra só as Unidades de dose que servem a ele; com uma só, ela já vem
+   escolhida (`preencherOpcoes`, em `tela.js`, já faz isso). O texto livre continua com todas, e a Renovação não muda.
 9. Fora deste plano: os Padrões de injetáveis e a nebulização (forma fora da tabela de Unidades de dose).
 
 ## Global Constraints
@@ -66,20 +67,20 @@ No fim de cada Task, marcar os passos dela aqui e pôr este arquivo no commit de
 - `dados/catalogo.js` muda só pelo script do ADR 0014, uma vez. Cada Produto continua um objeto JSON numa linha, com as
   chaves na mesma ordem, e nenhuma linha fora das decisões 3 a 7 muda. A chave nova `viasAdministracao` vai no fim,
   depois de `gotasPorMl`, como no undecanoato de testosterona (BR0338288).
-- Nenhuma Receita antiga muda: `tests/padroes.test.js` e `tests/formas.test.js` continuam passando sem alteração nos
-  casos que já existem.
+- Nenhuma Receita antiga muda, salvo as exceções do ADR 0014: `tests/padroes.test.js` e `tests/formas.test.js`
+  continuam passando sem alteração nos casos que já existem.
 - Texto de tela, de documento e de commit em português, com os termos do `CONTEXT.md`; commit de uma frase, sem prefixo.
 - O repositório é publicado no GitHub Pages, que é público: sem push sem o pedido do Prescritor. O Favorito não muda.
 - O que é da tela se confere no navegador do app, com o servidor "receituario".
 
 ## Review Focus
 
-1. **O Padrão cuja Unidade de dose some da lista:** o clique no Padrão preencheria uma Unidade que a lista não tem.
-   Teste na Task 3.
+1. **O Padrão cuja Unidade de dose some da lista:** o clique no Padrão preencheria uma Unidade de dose que a lista não
+   tem. Teste na Task 3.
 2. **A ceftriaxona IM e a EV, com o mesmo princípio ativo e a mesma concentração:** a Renovação devolveria uma pela
    outra. Teste na Task 1, a volta de cada uma na sua via.
 3. **O script mexe numa linha de fora:** teste na Task 1 (códigos únicos) e conferência do diff no Step 5 dela.
-4. **O Produto que sai sem nenhuma Unidade na lista:** teste na Task 3.
+4. **O Produto que sai sem nenhuma Unidade de dose na lista:** teste na Task 3.
 5. **O texto livre em seringa:** teste na Task 2.
 
 ---
@@ -189,12 +190,13 @@ git add src/montagem.js tests/formas.test.js
 git commit -m "Seringa como Unidade de dose dos injetáveis"
 ```
 
-**Achado na execução (04/12/2026):** os 5 Produtos em seringa sem conteúdo (adalimumabe BR0290058, betainterferona 1a
-BR0394311, gosserrelina BR0268108 e BR0268109, lanreotida BR0404606) passaram a sair só em seringa, com a Quantidade a
-dispensar calculada, como a ampola sem conteúdo. Antes saíam em ml ou UI, com a Quantidade informada, e uma Receita
-antiga deles em ml ou UI não volta mais pela Renovação. Os 16 em seringa com conteúdo em ml saem em ml e em seringa.
-Nos outros injetáveis, a lista só ganhou a seringa, que dá "não se calcula em seringas" até a Task 3, e as outras
-Unidades de dose saem como antes (conferido montando todo o catálogo, em cada Unidade de dose, antes e depois).
+**Achado na execução (04/12/2026), aceito pelo Prescritor no mesmo dia:** os 5 Produtos em seringa sem conteúdo
+(adalimumabe BR0290058, betainterferona 1a BR0394311, gosserrelina BR0268108 e BR0268109, lanreotida BR0404606)
+passaram a sair só em seringa, com a Quantidade a dispensar calculada, como a ampola sem conteúdo. Antes saíam em ml ou
+UI, com a Quantidade informada, e uma Receita antiga deles em ml ou UI não volta mais pela Renovação. Os 16 em seringa
+com conteúdo em ml saem em ml e em seringa. Nos outros injetáveis, a lista só ganhou a seringa, que dá "não se calcula
+em seringas" até a Task 3, e as outras Unidades de dose saem como antes (conferido montando todo o catálogo, em cada
+Unidade de dose, antes e depois). A decisão está no ADR 0014 e no teste `seringa sem conteúdo só sai em seringa`.
 
 ### Task 3: Só as Unidades de dose que servem
 
@@ -206,8 +208,8 @@ Unidades de dose saem como antes (conferido montando todo o catálogo, em cada U
 **Interfaces:**
 - Consumes: `unidadesDeDose` e as funções internas `comoSugerir(produto, unidades)` e `erroDaUnidade(produto, unidade,
   modo)` de `src/montagem.js`; a lista de injetáveis da Task 2.
-- Produces: `export const unidadesQueServem = (produto) => string[]`: as Unidades de `unidadesDeDose(produto)`, na
-  mesma ordem, em que `erroDaUnidade(produto, u, comoSugerir(produto, unidades))` é `null`; `[]` quando
+- Produces: `export const unidadesQueServem = (produto) => string[]`: as Unidades de dose de `unidadesDeDose(produto)`,
+  na mesma ordem, em que `erroDaUnidade(produto, u, comoSugerir(produto, unidades))` é `null`; `[]` quando
   `unidadesDeDose(produto)` é vazia ou `comoSugerir` devolve `null` (o Produto que a Montagem recusa).
 
 - [ ] **Step 1: Write the failing tests** em `tests/unidades-que-servem.test.js`:
@@ -218,10 +220,10 @@ Unidades de dose saem como antes (conferido montando todo o catálogo, em cada U
   - `penicilina potássica sem conversão`: BR0270616 → `['ml', 'UI']`.
   - `comprimido`: BR0267203 → `['comprimido']`.
   - `Produto recusado pela forma`: BR0267256 (fenoterol para nebulização) → `[]`.
-  - `a Unidade de cada Padrão está na lista`: para cada Padrão de `dados/padroes.js`, `unidadesQueServem` do Produto
-    dele inclui `item.dose.unidade`.
-  - `todo Produto que a Montagem não recusa tem uma Unidade`: para cada Produto do catálogo sem erro no campo `produto`
-    (montado como no teste da Task 1), `unidadesQueServem(p).length >= 1`.
+  - `a Unidade de dose de cada Padrão está na lista`: para cada Padrão de `dados/padroes.js`, `unidadesQueServem` do
+    Produto dele inclui `item.dose.unidade`.
+  - `todo Produto que a Montagem não recusa tem uma Unidade de dose`: para cada Produto do catálogo sem erro no campo
+    `produto` (montado como no teste da Task 1), `unidadesQueServem(p).length >= 1`.
 
 - [ ] **Step 2: Run** `node --test tests/unidades-que-servem.test.js`. Expected: FAIL (`unidadesQueServem` não existe).
 
@@ -254,8 +256,8 @@ git commit -m "Tela mostra só as Unidades de dose que servem ao Produto"
   corrigir o que for real, com o teste junto.
 
 - [ ] **Step 2:** atualizar `docs/estado-do-projeto.md`:
-  - em "O que foi feito", a correção (quantas linhas foram corrigidas, tiradas e não confirmadas), a seringa e a lista
-    de Unidades;
+  - em "O que foi feito", a correção (quantas linhas foram corrigidas, tiradas e não confirmadas), a seringa (com os 5
+    Produtos em seringa sem conteúdo, do achado na Task 2) e a lista de Unidades de dose;
   - em "Pendências", trocar "As ampolas que a página recusa" e "O diclofenaco sódico 75 mg/ml" pelas linhas não
     confirmadas, e manter a nebulização;
   - em "Onde paramos", a conferência da ceftriaxona IM pelo Favorito, no iSaúde, que é do Prescritor;
