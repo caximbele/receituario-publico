@@ -269,7 +269,8 @@ estava, eles teriam só o ml, já escolhido, e um "8" pensado em gotas sairia "T
 decidiu que a lista mostra "Escolha" e "ml", e ele escolhe o ml. Os outros 320, todos injetáveis, vêm com a Unidade de
 dose já escolhida: 185 em frasco-ampola, ampola ou seringa, como a benzatina, e 135 em ml, nenhum deles da rede (em
 frasco, carpule ou tubete, como a água destilada e a bupivacaína). Os 73 Produtos cuja forma só tem o ml, como o soro,
-já vinham com ele escolhido.
+já vinham com ele escolhido. Perguntado na revisão, o Prescritor decidiu deixar o ml desses 135 já escolhido: eles
+quase nunca saem numa Receita de alta.
 
 **A revisão da Task 3 (06/12/2026)**, dos padrões do repositório e da spec, não achou requisito faltando. Ela levou a
 três correções: a regra da lista citava o ADR 0014, que não fala dela, e passou a citar a decisão do Prescritor; a regra

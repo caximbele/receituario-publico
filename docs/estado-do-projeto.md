@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 04/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0014. Ao
+Atualizado em 06/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0014. Ao
 fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 
 ## Onde paramos
@@ -17,6 +17,10 @@ e no plano `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md`, 
 
 Ainda em 04/12/2026, a Task 2 do plano, a seringa como Unidade de dose, foi feita, revisada e corrigida. Na revisão, o
 Prescritor aceitou que os 5 Produtos em seringa sem conteúdo saiam só em seringa (ADR 0014).
+
+Em 06/12/2026, a Task 3, a lista só com as Unidades de dose que servem, foi feita, revisada e corrigida. O Prescritor
+decidiu que o ml do líquido oral fora da lista curada de gotas, como o sulfato ferroso 125 mg/ml da rede, não vem já
+escolhido (a decisão 8 do plano). A próxima é a Task 1, a correção das linhas recusadas do catálogo.
 
 ## A proposta
 
@@ -88,7 +92,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `docs/pesquisa/catmat-das-linhas-recusadas.md` | Cada linha que a Montagem recusa pela Unidade de fornecimento, conferida no CATMAT, com a fonte. |
 | `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado, menos a conferência na UPA (os passos não foram marcados). |
 | `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), em execução: uma Task por sessão, com os passos feitos marcados. |
-| `tests/` | Os testes do motor, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
+| `tests/` | Os testes do motor, da lista de Unidades de dose, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
 | `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0014). |
 | `docs/estado-do-projeto.md` | Este arquivo. |
 | `.claude/launch.json` | O servidor local na porta 8123. Fica fora do git (`.git/info/exclude`). |
@@ -105,8 +109,10 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **A Renovação** (`src/renovacao.js`) só devolve a linha do Texto para colar se, montada de novo, ela der a mesma Frase
   sob o mesmo título de Receituário. Por isso uma mudança na Frase pode impedir a Renovação de Receitas antigas:
   `tests/padroes.test.js` confere a volta de todos os Padrões.
-- **A tela** (`tela.js`) guarda só a lista de itens e chama a Montagem a cada mudança. `mostrarTopo` decide se o quadro
-  Padrões aparece; `usarPadrao` preenche o Novo item com uma cópia do Padrão; o botão `#abrir-padroes` abre e fecha a
+- **A tela** (`tela.js`) guarda só a lista de itens e chama a Montagem a cada mudança. `opcoesDoProduto` põe na lista
+  de Unidade de dose só as que servem ao Produto (`unidadesQueServem`, de `src/montagem.js`), e a única já vem
+  escolhida, menos o ml do líquido oral fora da lista curada de gotas (`foraDaListaDeGotas`). `mostrarTopo` decide se
+  o quadro Padrões aparece; `usarPadrao` preenche o Novo item com uma cópia do Padrão; o botão `#abrir-padroes` abre e fecha a
   lista. A busca `#buscar-padrao`, na linha do título, mostra por cima da tela os Padrões que `buscarPadroes`
   (`src/busca.js`) acha, no padrão da busca do Medicamento, mas com o 1º achado já em foco: o Enter o passa a
   `usarPadrao`. Nas duas buscas, só o mouse que se mexe muda a opção em foco, sem rolar a página, e o 2º clique de um
@@ -122,7 +128,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **Rodar:** o servidor "receituario" do `.claude/launch.json`, em `http://localhost:8123/`. Os módulos ES não carregam
   em `file://`. O `.claude/` fica só neste computador (`.git/info/exclude`); num clone novo, qualquer servidor HTTP
   estático na porta 8123 serve, de preferência sem cache.
-- **Testar:** `node --test tests/` (Node 26). Em 04/12/2026 eram 107 testes, todos passando.
+- **Testar:** `node --test tests/` (Node 26). Em 06/12/2026 eram 118 testes, todos passando.
 - **O Favorito:** a regra fica em `favorito.js`; os testes simulam os globais do navegador em `tests/favorito.test.js`.
   No iSaúde, ele se confere rodando o mesmo código pelo console da página, com `alert` interceptado e `window.open`
   trocado por uma função que devolve `null`: o código para nas conferências de tela, nome e unidade, sem abrir a
@@ -246,13 +252,32 @@ Em 04/12/2026, depois, a pedido do Prescritor:
 - **A Task 2 do plano, a seringa como Unidade de dose:** os injetáveis aceitam ml, ampola, frasco-ampola, seringa e
   UI, e a seringa tem o teto de 2 por Tomada, como a ampola. O texto livre também aceita a seringa. A enoxaparina 40 mg
   sai "Aplicar 01 seringa por via subcutânea, 1 vez ao dia, por 10 dias. Quantidade: 10 seringas de 0,4 ml." e volta
-  pela Renovação; conferido na demonstração. Até a Task 3, a lista oferece a seringa a todo injetável, e nos que não
-  são em seringa ela dá "não se calcula em seringas".
+  pela Renovação; conferido na demonstração. Até a Task 3, a lista oferecia a seringa a todo injetável, e nos que não
+  são em seringa ela dava "não se calcula em seringas".
 - **A revisão da Task 2**, dos padrões do repositório e da spec, não achou requisito faltando. Ela apontou que os 5
   Produtos em seringa sem conteúdo (adalimumabe, betainterferona 1a, gosserrelina 3,6 e 10,8 mg, lanreotida) passaram
   a sair só em seringa, com a Quantidade a dispensar calculada, e o Prescritor aceitou: a Receita antiga deles em ml ou
   UI não volta pela Renovação. A decisão entrou no ADR 0014, num teste e no plano, que também passou a dizer "Unidade
   de dose", e não "Unidade" sozinha.
+
+Em 06/12/2026, a pedido do Prescritor:
+
+- **A Task 3 do plano, só as Unidades de dose que servem:** a lista de Unidade de dose do Produto mostra só as que a
+  Montagem aceita para ele (`unidadesQueServem`), e um teste confere que a lista e a Montagem não divergem. A lista
+  muda em 1.085 Produtos: os 60 recusados ficam sem nenhuma, e 630 ficam com uma só. A benzatina sai só em
+  frasco-ampola, já escolhido, e a ampola de dipirona, em ml ou ampola. A Renovação e o texto livre não mudam.
+- **O ml sem a gota:** entre os 630 estão 310 líquidos orais fora da lista curada de gotas, como o sulfato ferroso
+  125 mg/ml da rede, que se receita em gotas. Antes, a lista deles mostrava ml e gota, e a gota mandava receitar em ml.
+  Só com o ml já escolhido, um "8" pensado em gotas sairia "Tomar 08 ml", sem alerta. O Prescritor decidiu que a lista
+  deles mostra "Escolha" e "ml", e ele escolhe o ml. Os outros 320 são injetáveis e vêm já escolhidos. Entre eles há
+  135 só em ml, nenhum da rede, e o Prescritor decidiu deixá-los assim.
+- **A revisão da Task 3**, dos padrões do repositório e da spec, não achou requisito faltando. Ela corrigiu a citação
+  da regra da lista, que apontava o ADR 0014 e é a decisão 8 do plano, e levou a regra da gota para a Montagem
+  (`foraDaListaDeGotas`), com teste. Também trocou o parâmetro de `preencherOpcoes`, que deixaria já escolher a 1ª de
+  várias opções.
+- Conferido na demonstração, pelo navegador do app, sem erro no console: a benzatina, as ampolas de dipirona, a
+  enoxaparina, o sulfato ferroso (o Enter pede a Unidade de dose, e o item gravado em ml volta assim em "editar"), a
+  dipirona em gotas, o colírio, o fenoterol, o texto livre, o Padrão da dipirona e o teclado.
 
 Conferido no iSaúde:
 
@@ -290,11 +315,9 @@ A fazer no código e nos documentos:
 
   As outras ampolas IM comuns saem e voltam pela Renovação: dipirona, diclofenaco, cetoprofeno, prometazina,
   escopolamina, ondansetrona, dexametasona, betametasona, cianocobalamina, tramadol, benzatina (em frasco-ampola),
-  medroxiprogesterona, noretisterona + estradiol e decanoato de haloperidol. À parte: a lista oferece ml, ampola,
-  frasco-ampola, seringa e UI a todo injetável, e a Unidade de dose que não se calcula dá "não se calcula em…": a
-  benzatina só aceita frasco-ampola, nem ampola nem UI. A seringa como Unidade de dose já foi feita (Task 2). A
-  correção das 60 linhas (Task 1) e a lista só com as Unidades de dose que servem (Task 3) estão no ADR 0014 e no plano
-  de 04/12/2026, em "Onde paramos".
+  medroxiprogesterona, noretisterona + estradiol e decanoato de haloperidol. A seringa como Unidade de dose (Task 2) e
+  a lista só com as Unidades de dose que servem (Task 3) já foram feitas. A correção das 60 linhas (Task 1) está no ADR
+  0014 e no plano de 04/12/2026, em "Onde paramos".
 - **O diclofenaco sódico 75 mg/ml** (BR0271004), em ampola de 3 ml: a página o receita, mas a ampola usual é de 75 mg em
   3 ml (25 mg/ml). O próprio CATMAT grava "75MG/ML", num item inativo. Em 04/12/2026, o Prescritor decidiu que ele sai
   do catálogo, na Task 1 do plano das linhas recusadas (ADR 0014).
@@ -304,6 +327,10 @@ A fazer no código e nos documentos:
   `docs/pesquisa/catmat-das-linhas-recusadas.md`.
 - **A nebulização:** o fenoterol e o ipratrópio da rede não saem, porque "Solução para nebulização" e "Solução para
   inalação" não estão na tabela de Unidades de dose (94 Produtos ao todo, nenhum injetável).
+- **As gotas fora da lista curada** (achado na Task 3, em 06/12/2026): 310 líquidos orais não têm as gotas por ml e só
+  se receitam em ml, que a lista não escolhe sozinha. Entre eles há Produtos que se receitam em gotas, como o sulfato
+  ferroso 125 mg/ml da rede (BR0292345). Pôr as gotas por ml num deles muda `dados/catalogo.js`, que não se edita à mão
+  (ADRs 0009 e 0014): pede uma decisão do Prescritor, com a fonte de cada fator.
 
 - **A unidade com Setor:** o Favorito já aceita a linha inteira do topo, "{Estabelecimento} - {Setor}", e, com dois
   nomes que servem, fica com o mais longo. Isso separa a UAI da UPA central. Mas não há teste desse caso, a ajuda de
