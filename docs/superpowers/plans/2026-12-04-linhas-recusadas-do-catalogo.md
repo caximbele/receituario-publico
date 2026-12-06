@@ -57,7 +57,9 @@ arquivo no commit dela.
    ampola, com o teto de 2 por Tomada. Como a ampola sem conteúdo, a seringa sem conteúdo só sai em seringa (achado na
    Task 2 e aceito pelo Prescritor em 04/12/2026).
 8. A lista de Unidade de dose do Produto mostra só as Unidades de dose que servem a ele; com uma só, ela já vem
-   escolhida (`preencherOpcoes`, em `tela.js`, já faz isso). O texto livre continua com todas, e a Renovação não muda.
+   escolhida (`preencherOpcoes`, em `tela.js`, já faz isso), salvo quando a gota sai da lista: o líquido oral fora da
+   lista curada de gotas mostra "Escolha" e "ml" (achado na Task 3 e decidido pelo Prescritor em 06/12/2026). O texto
+   livre continua com todas, e a Renovação não muda.
 9. Fora deste plano: os Padrões de injetáveis e a nebulização (forma fora da tabela de Unidades de dose).
 
 ## Global Constraints
@@ -201,8 +203,9 @@ Unidade de dose, antes e depois). A decisão está no ADR 0014 e no teste `serin
 ### Task 3: Só as Unidades de dose que servem
 
 **Files:**
-- Modify: `src/montagem.js` (exportação nova, junto de `unidadesDeDose`, perto da linha 242)
-- Modify: `tela.js:5` (o import) e `tela.js:203` (`opcoesDoProduto`)
+- Modify: `src/montagem.js` (exportação nova, junto de `unidadesDeDose`, perto da linha 242; na execução, ela ficou
+  depois de `erroDaUnidade`, que ela usa, com `foraDaListaDeGotas`)
+- Modify: `tela.js:5` (o import) e `tela.js:203` (`opcoesDoProduto` e `preencherOpcoes`)
 - Create: `tests/unidades-que-servem.test.js`
 
 **Interfaces:**
@@ -212,7 +215,7 @@ Unidade de dose, antes e depois). A decisão está no ADR 0014 e no teste `serin
   na mesma ordem, em que `erroDaUnidade(produto, u, comoSugerir(produto, unidades))` é `null`; `[]` quando
   `unidadesDeDose(produto)` é vazia ou `comoSugerir` devolve `null` (o Produto que a Montagem recusa).
 
-- [ ] **Step 1: Write the failing tests** em `tests/unidades-que-servem.test.js`:
+- [x] **Step 1: Write the failing tests** em `tests/unidades-que-servem.test.js`:
   - `benzatina só em frasco-ampola`: BR0270612 → `['frasco-ampola']`.
   - `ampola de dipirona em ml e ampola`: BR0268252 → `['ml', 'ampola']`.
   - `insulina regular em frasco-ampola`: BR0271154-1 → `['ml', 'frasco-ampola', 'UI']`.
@@ -224,28 +227,54 @@ Unidade de dose, antes e depois). A decisão está no ADR 0014 e no teste `serin
     Produto dele inclui `item.dose.unidade`.
   - `todo Produto que a Montagem não recusa tem uma Unidade de dose`: para cada Produto do catálogo sem erro no campo
     `produto` (montado como no teste da Task 1), `unidadesQueServem(p).length >= 1`.
+  - `a lista é a das Unidades de dose que a Montagem aceita` (acrescentado na execução): para cada um desses Produtos,
+    `unidadesQueServem(p)` é a lista das Unidades de dose de `unidadesDeDose(p)` que, montadas, não dão erro no campo
+    `unidade`.
+  - `sulfato ferroso fora da lista curada de gotas` (acrescentado na revisão): BR0292345 → `['ml']`, e
+    `foraDaListaDeGotas` é `true` nele e `false` na dipirona em gotas (BR0267205-1), no colírio de tobramicina
+    (BR0271581) e na benzatina.
 
-- [ ] **Step 2: Run** `node --test tests/unidades-que-servem.test.js`. Expected: FAIL (`unidadesQueServem` não existe).
+- [x] **Step 2: Run** `node --test tests/unidades-que-servem.test.js`. Expected: FAIL (`unidadesQueServem` não existe).
 
-- [ ] **Step 3:** implementar `unidadesQueServem` em `src/montagem.js`, com a interface acima, e usá-la em
+- [x] **Step 3:** implementar `unidadesQueServem` em `src/montagem.js`, com a interface acima, e usá-la em
   `opcoesDoProduto` de `tela.js` no lugar de `unidadesDeDose(escolhido)`. O texto livre continua com
-  `UNIDADES_DE_DOSE_DO_TEXTO_LIVRE`.
+  `UNIDADES_DE_DOSE_DO_TEXTO_LIVRE`. Na execução, `opcoesDoProduto` passou a deixar o ml sem escolha quando a gota sai
+  da lista (decisão 8): `preencherOpcoes` ganhou o parâmetro `emBranco`, que recebe `foraDaListaDeGotas(escolhido)`,
+  de `src/montagem.js`.
 
-- [ ] **Step 4: Run** `node --test tests/`. Expected: PASS em todos.
+- [x] **Step 4: Run** `node --test tests/`. Expected: PASS em todos.
 
-- [ ] **Step 5: Conferir no navegador do app**, na demonstração (`http://localhost:8123/`), sem erro no console:
+- [x] **Step 5: Conferir no navegador do app**, na demonstração (`http://localhost:8123/`), sem erro no console:
   - "benzilpenicilina benzatina 1.200" → a Unidade de dose mostra só "frasco-ampola", já escolhida;
   - "dipirona 500 mg/ml" (a ampola) → "Escolha", "ml" e "ampola";
   - "enoxaparina 40" → "Escolha", "ml" e "seringa";
   - o Padrão "Dipirona 500 mg — dor" → "comprimido" escolhido;
-  - pelo teclado, o Tab chega à Unidade de dose e as setas trocam a opção.
+  - pelo teclado, o Tab chega à Unidade de dose e as setas trocam a opção;
+  - "sulfato ferroso 125" → "Escolha" e "ml", sem escolha, e o Enter pede a Unidade de dose (decisão 8); gravado em
+    ml, o item volta com o ml escolhido em "editar";
+  - a dipirona em gotas (da lista curada) → "Escolha", "gota" e "ml"; o colírio de tobramicina → "gota", já escolhida.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
-git add src/montagem.js tela.js tests/unidades-que-servem.test.js
+git add src/montagem.js tela.js tests/unidades-que-servem.test.js docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md
 git commit -m "Tela mostra só as Unidades de dose que servem ao Produto"
 ```
+
+**Achado na execução (06/12/2026), decidido pelo Prescritor no mesmo dia:** a lista muda em 1.085 Produtos. Os 60
+recusados ficam sem nenhuma Unidade de dose, e 630 ficam com uma só. Entre esses estão 310 líquidos orais fora da lista
+curada de gotas, como o sulfato ferroso 125 mg/ml da rede (BR0292345), que se receita em gotas. Antes, a lista deles
+mostrava ml e gota, e a gota dava "Este Produto não está na lista curada de gotas: receite em ml.". Pela decisão 8, como
+estava, eles teriam só o ml, já escolhido, e um "8" pensado em gotas sairia "Tomar 08 ml", sem alerta. O Prescritor
+decidiu que a lista mostra "Escolha" e "ml", e ele escolhe o ml. Os outros 320, todos injetáveis, vêm com a Unidade de
+dose já escolhida: 185 em frasco-ampola, ampola ou seringa, como a benzatina, e 135 em ml, nenhum deles da rede (em
+frasco, carpule ou tubete, como a água destilada e a bupivacaína). Os 73 Produtos cuja forma só tem o ml, como o soro,
+já vinham com ele escolhido.
+
+**A revisão da Task 3 (06/12/2026)**, dos padrões do repositório e da spec, não achou requisito faltando. Ela levou a
+três correções: a regra da lista citava o ADR 0014, que não fala dela, e passou a citar a decisão do Prescritor; a regra
+da gota saiu da tela para `foraDaListaDeGotas`, com teste; e o parâmetro `escolher`, que deixaria já escolher a 1ª de
+várias opções, virou `emBranco`.
 
 ### Task 4: Revisão e fechamento
 

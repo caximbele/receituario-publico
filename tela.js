@@ -2,7 +2,7 @@
 // que não voltaram, chama a Montagem da Receita a cada mudança e redesenha o formulário, a lista e a barra. Nenhuma
 // regra de cálculo, Frase ou separação fica aqui: elas estão em src/. Nada do paciente sai da memória: sem armazenamento do navegador, sem URL e sem arquivo.
 import {
-  montarReceita, unidadesDeDose, viasPermitidas, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
+  montarReceita, unidadesQueServem, foraDaListaDeGotas, viasPermitidas, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
   UNIDADES_DE_DOSE_DO_TEXTO_LIVRE, UNIDADES_DE_FORNECIMENTO_DO_TEXTO_LIVRE, NOMES_DOS_TIPOS_DE_RECEITA,
 } from './src/montagem.js';
 import { VIAS_DE_ADMINISTRACAO } from './src/produto.js';
@@ -190,19 +190,22 @@ function usarPadrao(indice) {
   ($('bloco-dose').hidden ? $('posologia') : $('dose')).focus();
 }
 
-// Escolhido o Produto, a Unidade de dose e a Via de administração vêm preenchidas quando há uma só opção. Com mais de
-// uma, ficam em branco: uma Unidade de dose errada, como gota no lugar de ml, é uma Dose errada.
-function preencherOpcoes(select, opcoes) {
-  const branco = opcoes.length === 1 ? [] : [new Option('Escolha', '')];
+// Escolhido o Produto, a Unidade de dose e a Via de administração vêm preenchidas quando há uma só opção, salvo com
+// emBranco. Com mais de uma, ficam em branco: uma Unidade de dose errada, como gota no lugar de ml, é uma Dose errada.
+function preencherOpcoes(select, opcoes, emBranco = false) {
+  const branco = opcoes.length === 1 && !emBranco ? [] : [new Option('Escolha', '')];
   select.replaceChildren(...branco, ...opcoes.map(([valor, texto]) => new Option(texto, valor)));
 }
 
-// Fora do catálogo, todas as Unidades de dose e Vias de administração.
+// Do Produto, só as Unidades de dose que servem a ele (decisão do Prescritor de 04/12/2026); fora do catálogo, todas as
+// Unidades de dose e Vias de administração.
 function opcoesDoProduto() {
   const livre = foraDoCatalogo();
-  const unidades = livre ? UNIDADES_DE_DOSE_DO_TEXTO_LIVRE : escolhido ? unidadesDeDose(escolhido) : [];
+  const unidades = livre ? UNIDADES_DE_DOSE_DO_TEXTO_LIVRE : escolhido ? unidadesQueServem(escolhido) : [];
   const vias = livre ? TODAS_AS_VIAS : escolhido ? viasPermitidas(escolhido) : [];
-  preencherOpcoes($('unidade'), unidades.map((u) => [u, u]));
+  // O ml do líquido oral fora da lista curada de gotas não vem escolhido, mesmo sozinho: a Dose pensada em gotas sairia
+  // em ml (decisão do Prescritor de 06/12/2026).
+  preencherOpcoes($('unidade'), unidades.map((u) => [u, u]), escolhido && foraDaListaDeGotas(escolhido));
   preencherOpcoes($('viaAdministracao'), vias.map((v) => [v, VIAS_DE_ADMINISTRACAO[v].nome]));
 }
 

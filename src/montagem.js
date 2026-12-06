@@ -349,6 +349,17 @@ function erroDaUnidade(produto, unidade, modo) {
   return naoSeCalcula;
 }
 
+// As Unidades de dose da forma que a Montagem aceita para o Produto, na mesma ordem: as que a lista da tela oferece
+// (decisão do Prescritor de 04/12/2026). Vazia quando a Montagem recusa o Produto.
+export const unidadesQueServem = (produto) => {
+  const unidades = unidadesDeDose(produto);
+  const modo = unidades.length ? comoSugerir(produto, unidades) : null;
+  return modo ? unidades.filter((u) => !erroDaUnidade(produto, u, modo)) : [];
+};
+
+// O líquido oral fora da lista curada de gotas (ticket 28): a forma tem a gota, mas o Produto não tem as gotas por ml.
+export const foraDaListaDeGotas = (produto) => Boolean(regraDaForma(produto)?.comGotas) && !produto.gotasPorMl;
+
 // A Quantidade a dispensar sugerida, contada na palavra `fornecimento`, e os passos da conta depois da Quantidade
 // total: " = 24 ml → 2 frascos de 20 ml". A unidade-base só aparece quando muda a palavra; a seta, quando muda a
 // palavra ou o número. A validade depois de aberto só aparece quando aumenta a Quantidade a dispensar: "; 30 dias ÷
