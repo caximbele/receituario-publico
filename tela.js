@@ -2,7 +2,7 @@
 // que não voltaram, chama a Montagem da Receita a cada mudança e redesenha o formulário, a lista e a barra. Nenhuma
 // regra de cálculo, Frase ou separação fica aqui: elas estão em src/. Nada do paciente sai da memória: sem armazenamento do navegador, sem URL e sem arquivo.
 import {
-  montarReceita, unidadesQueServem, foraDaListaDeGotas, viasPermitidas, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
+  montarReceita, unidadesQueServem, unidadeEmBranco, viasPermitidas, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
   UNIDADES_DE_DOSE_DO_TEXTO_LIVRE, UNIDADES_DE_FORNECIMENTO_DO_TEXTO_LIVRE, NOMES_DOS_TIPOS_DE_RECEITA,
 } from './src/montagem.js';
 import { VIAS_DE_ADMINISTRACAO } from './src/produto.js';
@@ -203,9 +203,9 @@ function opcoesDoProduto() {
   const livre = foraDoCatalogo();
   const unidades = livre ? UNIDADES_DE_DOSE_DO_TEXTO_LIVRE : escolhido ? unidadesQueServem(escolhido) : [];
   const vias = livre ? TODAS_AS_VIAS : escolhido ? viasPermitidas(escolhido) : [];
-  // O ml do líquido oral fora da lista curada de gotas não vem escolhido, mesmo sozinho: a Dose pensada em gotas sairia
-  // em ml (decisão do Prescritor de 06/12/2026).
-  preencherOpcoes($('unidade'), unidades.map((u) => [u, u]), escolhido && foraDaListaDeGotas(escolhido));
+  // O ml do líquido oral fora da lista curada de gotas e o da insulina não vêm escolhidos, mesmo sozinhos: a Dose pensada
+  // em gotas ou em UI sairia em ml (decisões do Prescritor de 06 e 07/12/2026).
+  preencherOpcoes($('unidade'), unidades.map((u) => [u, u]), escolhido && unidadeEmBranco(escolhido));
   preencherOpcoes($('viaAdministracao'), vias.map((v) => [v, VIAS_DE_ADMINISTRACAO[v].nome]));
 }
 
@@ -454,6 +454,13 @@ function limpar() {
   focarMedicamento();
 }
 
+// O que mudou na lista, só para o leitor de tela (WCAG 4.1.3): o foco volta ao Medicamento, e o item bloqueado não muda
+// o resumo da barra. Vai depois do foco, com o resumo e o motivo de Imprimir desligado, como a barra os mostra.
+// ponytail: a mesma frase duas vezes seguidas, como gravar de novo o mesmo item, pode não ser relida.
+function anunciarLista(acao) {
+  $('anuncio-da-lista').textContent = [acao, $('receitas-que-saem').textContent, $('motivo-desligado').textContent].filter(Boolean).join(' ');
+}
+
 // Acrescenta o item ou grava a edição. O item com erro não entra: os erros aparecem, e o foco vai para o primeiro. O
 // bloqueio não impede: ele aparece na linha do item.
 function salvar() {
@@ -465,6 +472,7 @@ function salvar() {
     ($(idDoCampo(erros[0].campo)) ?? campoProduto).focus();
     return;
   }
+  const acao = editando === null ? `Item ${itens.length + 1} acrescentado à lista.` : `Item ${editando + 1} gravado.`;
   if (editando === null) itens.push(entrada);
   else {
     // O item editado continua fora da impressão, se estava.
@@ -472,6 +480,7 @@ function salvar() {
     itens[editando] = entrada;
   }
   limpar();
+  anunciarLista(acao);
 }
 
 function editar(posicao) {
@@ -490,6 +499,7 @@ function tirar(posicao) {
   else if (editando !== null && posicao < editando) editando -= 1;
   atualizar();
   focarMedicamento();
+  anunciarLista(`Item ${posicao + 1} tirado da lista.`);
 }
 
 // O atalho preenche os campos, que continuam editáveis, e põe o cursor no campo preenchido. O "se necessário" só

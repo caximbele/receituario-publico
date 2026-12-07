@@ -284,6 +284,15 @@ function uiPorMl(concentracao) {
   const m = concentracao.match(/(?:^|% )(\d[\d.]*(?:,\d+)?) UI\/ml$/);
   return m ? Number(m[1].replace(/\./g, '').replace(',', '.')) : null;
 }
+// As UI de 1 Unidade de dose em ml ou no recipiente do Produto: "1 seringa" de uma caneta de 3 ml a 100 UI/ml são 300
+// UI. null sem as UI por ml, ou sem o conteúdo do recipiente em ml.
+function uiDeUma(produto, unidade) {
+  const porMl = uiPorMl(produto.concentracao);
+  if (!porMl) return null;
+  if (unidade === 'ml') return porMl;
+  const { tipo, conteudo, unidade: medida } = produto.fornecimento;
+  return unidade === tipo && medida === 'ml' && conteudo ? conteudo * porMl : null;
+}
 // Unidades de dose que são a própria Unidade de fornecimento quando o Produto não tem conteúdo (spec, "Produto sem
 // conteúdo"): o comprimido em "cartela" e o adesivo em "unidade", sem conteúdo, saem em comprimidos e adesivos.
 const PROPRIAS = new Set(['comprimido', 'cápsula', 'drágea', 'adesivo', 'supositório', 'óvulo', 'sachê']);
@@ -360,6 +369,13 @@ export const unidadesQueServem = (produto) => {
 // O líquido oral fora da lista curada de gotas (ticket 28): a forma tem a gota, mas o Produto não tem as gotas por ml.
 export const foraDaListaDeGotas = (produto) => Boolean(regraDaForma(produto)?.comGotas) && !produto.gotasPorMl;
 
+const deInsulina = (nome) => semAcento(nome).includes('insulina');
+
+// A Unidade de dose que a lista da tela não escolhe sozinha, mesmo única: o ml do líquido oral fora da lista curada de
+// gotas (decisão do Prescritor de 06/12/2026) e o da insulina (decisão de 07/12/2026), porque a Dose pensada em gotas ou
+// em UI sairia em ml.
+export const unidadeEmBranco = (produto) => foraDaListaDeGotas(produto) || deInsulina(produto.principioAtivo);
+
 // A Quantidade a dispensar sugerida, contada na palavra `fornecimento`, e os passos da conta depois da Quantidade
 // total: " = 24 ml → 2 frascos de 20 ml". A unidade-base só aparece quando muda a palavra; a seta, quando muda a
 // palavra ou o número. A validade depois de aberto só aparece quando aumenta a Quantidade a dispensar: "; 30 dias ÷
@@ -370,7 +386,8 @@ export const foraDaListaDeGotas = (produto) => Boolean(regraDaForma(produto)?.co
 // em `teto`: " = 40 ml → teto de 2 frascos de 20 ml; uso eventual → 1 frasco de 20 ml". Fora dele, ou quando o teto
 // não passa disso, `teto` é null e nada muda.
 // ponytail: multidose é o frasco (e as variantes, como frasco-ampola) e o carpule; a ampola, a seringa e o flaconete
-// são dose única. O frasco-ampola de dose única (antibiótico) entraria, mas não se receita "se necessário".
+// são dose única. O frasco-ampola de dose única (antibiótico) entraria, mas não se receita "se necessário", nem a caneta
+// de insulina em seringa ou ampola de 3 ml, que é multidose: as condições do "se necessário" são sintomas.
 const MULTIDOSE = /^(frasco|carpule)/;
 function sugerir(modo, produto, unidade, total, dias, eventual = false) {
   const { tipo } = produto.fornecimento;
@@ -970,9 +987,16 @@ function montarItem(item, { catalogo, emissao, configuracao }) {
   // Os tetos da Dose e da Posologia (revisão 1.6) e o início depois da Validade (revisão 1.5): só no item sem erro, que
   // já tem a Dose e a Posologia certas. Primeiro a Dose do item, ou a de cada Turno, ou a Dose e a Posologia de cada
   // Etapa; depois a Posologia do item; por fim, o início.
-  const teto = tetoDaDose(unidade, viaAdministracao, semAcento(produto?.principioAtivo ?? textoLivre).includes('insulina'));
+  // A insulina em ml, seringa, ampola ou frasco-ampola tem o teto da UI, contado nas UI da Dose (revisão de código de
+  // 07/12/2026): "1 frasco-ampola" de 10 ml a 100 UI/ml são 1.000 UI. Sem as UI por ml, vale o teto da Unidade de dose.
+  const insulina = deInsulina(produto?.principioAtivo ?? textoLivre);
+  const uiPorUnidade = insulina && produto && unidade !== 'UI' ? uiDeUma(produto, unidade) : null;
+  const teto = tetoDaDose(uiPorUnidade ? 'UI' : unidade, viaAdministracao, insulina);
   const alertarDose = (campo, valor) => {
-    if (teto !== null && valor > teto) alertas.push({ campo, mensagem: `A Dose de ${contagem(valor, unidade)} passa de ${teto} por Tomada: confira.` });
+    const medida = uiPorUnidade ? semResiduo(valor * uiPorUnidade) : valor;
+    if (teto === null || medida <= teto) return;
+    const dose = uiPorUnidade ? `${contagem(valor, unidade)}, ${numero(medida)} UI,` : contagem(valor, unidade);
+    alertas.push({ campo, mensagem: `A Dose de ${dose} passa de ${teto}${uiPorUnidade ? ' UI' : ''} por Tomada: confira.` });
   };
   // 6 vezes ao dia é de 4 em 4 horas: os dois tetos são o mesmo limite. O Se necessário fica de fora, porque o intervalo
   // dele é mínimo.

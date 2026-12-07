@@ -88,6 +88,20 @@ test('seringa acima de 2 por Tomada', () => {
   assert.deepEqual(alertas.map((a) => a.mensagem), ['A Dose de 3 seringas passa de 2 por Tomada: confira.']);
 });
 
+// A insulina tem o teto de 100 UI por Tomada também na Dose em seringa, frasco-ampola ou ml, contado em UI (revisão de
+// código de 07/12/2026): a caneta de 3 ml a 100 UI/ml (BR0383688-1) e o frasco-ampola de 10 ml da regular (BR0271154-1).
+test('insulina acima de 100 UI por Tomada, em qualquer Unidade de dose', () => {
+  const alertas = (produto, valor, unidade) => montarReceita(entrada([{
+    produto, dose: { valor, unidade }, viaAdministracao: 23,
+    posologia: { tipo: 'vezes_ao_dia', vezes: 1 }, duracao: { valor: 30, unidade: 'dia' },
+  }])).itens[0].alertas.map((a) => a.mensagem);
+  assert.deepEqual(alertas('BR0383688-1', '1', 'seringa'), ['A Dose de 1 seringa, 300 UI, passa de 100 UI por Tomada: confira.']);
+  assert.deepEqual(alertas('BR0271154-1', '1', 'frasco-ampola'), ['A Dose de 1 frasco-ampola, 1.000 UI, passa de 100 UI por Tomada: confira.']);
+  assert.deepEqual(alertas('BR0271154-1', '2', 'ml'), ['A Dose de 2 ml, 200 UI, passa de 100 UI por Tomada: confira.']);
+  assert.deepEqual(alertas('BR0271154-1', '0,5', 'ml'), []);
+  assert.deepEqual(alertas('BR0271154-1', '300', 'UI'), ['A Dose de 300 UI passa de 100 por Tomada: confira.']);
+});
+
 test('texto livre em seringa', () => {
   const item = {
     textoLivre: 'Remedio inexistente 10 mg', unidadeFornecimento: 'seringa', dose: { valor: '1', unidade: 'seringa' },

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import catalogo from '../dados/catalogo.js';
 import padroes from '../dados/padroes.js';
 import demonstracao from '../dados/demonstracao.js';
-import { montarReceita, unidadesDeDose, unidadesQueServem, foraDaListaDeGotas } from '../src/montagem.js';
+import { montarReceita, unidadesDeDose, unidadesQueServem, foraDaListaDeGotas, unidadeEmBranco } from '../src/montagem.js';
 
 const produto = (codigo) => catalogo.find((p) => p.codigo === codigo);
 
@@ -30,6 +30,16 @@ test('sulfato ferroso fora da lista curada de gotas', () => {
   assert.equal(foraDaListaDeGotas(sulfatoFerroso), true);
   // A dipirona em gotas, da lista curada, o colírio de tobramicina e a benzatina.
   for (const codigo of ['BR0267205-1', 'BR0271581', 'BR0270612']) assert.equal(foraDaListaDeGotas(produto(codigo)), false, codigo);
+});
+
+// A insulina que só se receita em ml também não vem com ele escolhido: um "10" pensado em UI sairia "10 ml" (decisão do
+// Prescritor de 07/12/2026). Os outros injetáveis só em ml, como a água destilada, continuam com ele escolhido.
+test('a lista não escolhe sozinha o ml da insulina', () => {
+  for (const codigo of ['BR0342445', 'BR0337472', 'BR0276235', 'BR0292345']) {
+    assert.deepEqual(unidadesQueServem(produto(codigo)), ['ml'], codigo);
+    assert.equal(unidadeEmBranco(produto(codigo)), true, codigo);
+  }
+  for (const codigo of ['BR0352317', 'BR0270612', 'BR0272645']) assert.equal(unidadeEmBranco(produto(codigo)), false, codigo);
 });
 
 // O clique no Padrão não pode preencher uma Unidade de dose que a lista não tem.

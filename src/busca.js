@@ -16,8 +16,10 @@ const ordem = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' })
 
 // A consulta e o nome são cortados nas mesmas fronteiras, para "50 mg/ml" casar com "50 mg/ml" e "1,5" com "1,5 mg". A
 // passagem de número para letra também corta, para "500mg" casar com "500 mg"; a de letra para número, não, para "d3" e
-// "b12" continuarem uma palavra só (cortados, "d3" acharia 153 Produtos, e não 4).
-const palavrasDe = (texto) => semAcento(texto).replace(/(?<=\p{N})(?=\p{L})/gu, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// "b12" continuarem uma palavra só (cortados, "d3" acharia 153 Produtos, e não 4). O ponto de milhar sai antes, para
+// "40000" casar com "40.000 UI".
+const palavrasDe = (texto) => semAcento(texto).replace(/(?<=\d)\.(?=\d{3}(?!\d))/g, '')
+  .replace(/(?<=\p{N})(?=\p{L})/gu, ' ').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 // Cada palavra da consulta é o começo de uma palavra do nome.
 const casa = (termos, nome) => {
