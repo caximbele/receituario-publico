@@ -14,16 +14,17 @@ decisões, tomadas com ele no mesmo dia, estão no ADR 0014 e no plano
 na ordem 2, 3, 1 e 4. A conferência das linhas no CATMAT está em `docs/pesquisa/catmat-das-linhas-recusadas.md`, e o
 que cada Task fez está em "O que foi feito".
 
-Em 06/12/2026, a Task 4, a revisão desde `29437c5` e o fechamento, concluiu o plano. Não há trabalho pela metade. A
-página publicada, que o Favorito abre no iSaúde, só recebe a correção pelo push, que sai com o pedido do Prescritor;
-depois dele, a ceftriaxona IM se confere pelo Favorito, no iSaúde, que é do Prescritor (Pendências). O próximo passo
-sai das Pendências, no fim deste arquivo, ou de um pedido novo do Prescritor.
+Em 06/12/2026, a Task 4, a revisão desde `29437c5` e o fechamento, concluiu o plano. Antes do push, o Prescritor pediu
+uma revisão de acessibilidade aprofundada pela extensão Claude in Chrome (06/12/2026) e uma revisão de código no nível
+máximo das Tasks e dessa revisão (07/12/2026). As duas corrigiram o que acharam: o anúncio do item que entra ou sai da
+lista, o teto de 100 UI da insulina em outras Unidades de dose, a lista das insulinas só em ml e a busca com ponto de
+milhar (O que foi feito).
 
-Ainda em 06/12/2026, antes do push, o Prescritor pediu uma revisão de acessibilidade aprofundada pela extensão Claude in
-Chrome e, em 07/12/2026, uma revisão de código no nível máximo das Tasks e dessa revisão. As duas corrigiram o que
-acharam: o anúncio do item que entra ou sai da lista, o teto de 100 UI da insulina em outras Unidades de dose, a lista
-das insulinas só em ml e a busca com ponto de milhar (O que foi feito). Ficaram para ele o propósito do Nome e do Cargo
-em "Criar o favorito" e a exenatida (Pendências).
+Em 07/12/2026, a pedido do Prescritor, tudo isso foi publicado (`c15e0ed`). A página que o Favorito abre no iSaúde já
+tem as linhas recusadas corrigidas e as correções das revisões, e o Favorito não precisa ser recriado, porque o
+`favorito.js` não mudou. Não há trabalho pela metade. O próximo passo é do Prescritor, conferir a ceftriaxona IM pelo
+Favorito no iSaúde, ou sai das Pendências, no fim deste arquivo, ou de um pedido novo dele. Esperam uma decisão dele o
+propósito do Nome e do Cargo em "Criar o favorito", a exenatida e a somatropina 12 UI (Pendências).
 
 ## A proposta
 
@@ -59,9 +60,10 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **O atendimento da USF** (27/11/2026, publicado): a lista dos Padrões começa fechada, para o Novo item ficar à vista
   (ADR 0013).
 - **A busca dos Padrões** (27/11/2026, publicado): achar o Padrão pelo nome, sem abrir nem percorrer a lista.
-- **As linhas recusadas do catálogo** (04 a 06/12/2026, ADR 0014; conferido na demonstração, e no iSaúde só depois da
-  publicação): receitar as linhas que a página recusava pela Unidade de fornecimento, como a ceftriaxona IM e a EV, com
-  a seringa como Unidade de dose dos injetáveis e a lista de Unidades de dose só com as que servem ao Produto.
+- **As linhas recusadas do catálogo** (04 a 06/12/2026, ADR 0014; publicado em 07/12/2026, com as correções das
+  revisões; conferido na demonstração, e no iSaúde ainda a conferir): receitar as linhas que a página recusava pela
+  Unidade de fornecimento, como a ceftriaxona IM e a EV, com a seringa como Unidade de dose dos injetáveis e a lista de
+  Unidades de dose só com as que servem ao Produto.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
   pediatria continua no Novo item, com a dose digitada pelo Prescritor, como sempre.
 
@@ -154,7 +156,10 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   foco, contraste do texto e das bordas, alvo de 24 px, zoom de 200% e 400%). Na extensão, a rolagem pelo teclado é
   suave, e a posição se mede 1 s depois da tecla; o zoom se confere num iframe do tamanho da janela dividido pelo zoom
   (1366×768 com 400% dá cerca de 341×160 px).
-  A revisão de código no nível máximo usa muitos agentes e custa caro: só quando o Prescritor pedir.
+  A revisão de código no nível máximo usa muitos agentes e custa caro: só quando o Prescritor pedir. Na de 07/12/2026,
+  os revisores rodaram scripts só de leitura sobre o catálogo inteiro (a volta pela Renovação, a lista contra a
+  Montagem, a Receita antiga contra a nova), e só quem coordenava usou a extensão, para eles não disputarem a aba. O que
+  muda a Dose de uma insulina pede atenção à parte: o teto dela é em UI.
 - **Depois de publicar uma mudança em `favorito.js`:** o Prescritor recria o Favorito na página "Criar o favorito",
   recarregada com Ctrl+F5, e apaga o antigo. O link leva o código dentro, e o Favorito antigo continua com o código
   antigo.
@@ -399,6 +404,14 @@ Em 07/12/2026, antes do push, a pedido do Prescritor:
   anúncios de acrescentar, gravar e tirar, também do item bloqueado, e a busca da alfaepoetina. Os testes passaram a
   128.
 
+Em 07/12/2026, por fim, a pedido do Prescritor:
+
+- **A publicação:** o push levou o GitHub de `29437c5` a `c15e0ed`, com as Tasks das linhas recusadas, as duas revisões
+  e as correções delas (`e77ca2b`, o código, e `c15e0ed`, este arquivo, num branch juntado na `main` com `--ff-only`).
+  Conferido no GitHub Pages com `curl`: o anúncio da lista, o teto da insulina, a busca com ponto de milhar e a
+  ceftriaxona IM no catálogo. O `favorito.js` publicado é igual ao local, e o Favorito não precisa ser recriado.
+- **Este arquivo**, completado antes de um /clear.
+
 Conferido no iSaúde:
 
 - Em 27/11/2026, o Prescritor confirmou que o Favorito publicado funciona na SOAP e na Renovação de receita (nova e em
@@ -415,9 +428,9 @@ Conferido no iSaúde:
 
 A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, nunca valores do paciente.
 
-- **A ceftriaxona IM pelo Favorito:** depois da publicação das linhas recusadas do catálogo, conferir que a busca separa
-  a ceftriaxona IM da EV, que a IM vem com "frasco-ampola" e "Intramuscular" já escolhidos e que ela sai no Receituário
-  de antimicrobiano.
+- **A ceftriaxona IM pelo Favorito:** as linhas recusadas do catálogo foram publicadas em 07/12/2026 (`c15e0ed`).
+  Conferir que a busca separa a ceftriaxona IM da EV, que a IM vem com "frasco-ampola" e "Intramuscular" já escolhidos e
+  que ela sai no Receituário de antimicrobiano. Se a página abrir sem as mudanças, recarregar com Ctrl+F5.
 - **O alerta sem data de nascimento:** só aparece com um paciente sem data, pelo Favorito (todos os pacientes fictícios
   da demonstração têm a data). Conferir que ele sai na linha dele, entre o título e a busca.
 - **A renovação em Consultar** (`/saude/prescription_renewals/{n}`): o Favorito a aceita, mas ainda não foi conferida
@@ -446,10 +459,10 @@ A fazer no código e nos documentos:
   tabela, a Unidade de fornecimento da folitropina precisa antes ser corrigida, como no ADR 0014. Escolhido, o Produto
   recusado deixa a lista de Unidade de dose vazia, e o motivo só aparece no Enter.
 - **As gotas fora da lista curada** (achado na Task 3, em 06/12/2026): 316 líquidos orais (310 na Task 3, antes da
-  correção do catálogo) não têm as gotas por ml e só se receitam em ml, que a lista não escolhe sozinha. Entre eles há Produtos que se receitam em gotas, como o sulfato
-  ferroso 125 mg/ml da rede (BR0292345). Pôr as gotas por ml num deles muda `dados/catalogo.js`, que não se edita à mão
-  (ADRs 0009 e 0014): pede uma decisão do Prescritor, com a fonte de cada fator.
-
+  correção do catálogo) não têm as gotas por ml e só se receitam em ml, que a lista não escolhe sozinha. Entre eles há
+  Produtos que se receitam em gotas, como o sulfato ferroso 125 mg/ml da rede (BR0292345). Pôr as gotas por ml num
+  deles muda `dados/catalogo.js`, que não se edita à mão (ADRs 0009 e 0014): pede uma decisão do Prescritor, com a
+  fonte de cada fator.
 - **A unidade com Setor:** o Favorito já aceita a linha inteira do topo, "{Estabelecimento} - {Setor}", e, com dois
   nomes que servem, fica com o mais longo. Isso separa a UAI da UPA central. Mas não há teste desse caso, a ajuda de
   "Criar o favorito" ainda diz "antes do ' - '", e o ADR 0012 fala só do Estabelecimento.
@@ -490,7 +503,8 @@ A fazer no código e nos documentos:
   também são dele.
 - **Antes de um /clear ou de levar a pasta para outro computador:** completar este arquivo e fazer o commit, sem push.
 - **Conferir a tela no navegador:** os testes do Node cobrem só `src/`. O que é da tela (mouse, teclado, foco, rolagem,
-  zoom) se confere no navegador do app, com o servidor local, medindo na página, como nas revisões de 27/11/2026.
+  zoom, anúncios) se confere no navegador do app ou pela extensão Claude in Chrome, com o servidor local, medindo na
+  página, como nas revisões de 27/11 e de 06 e 07/12/2026.
 
 ## O que ficou no "prescritor"
 
