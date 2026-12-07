@@ -27,11 +27,11 @@ tem as linhas recusadas corrigidas e as correções das revisões, e o Favorito 
 Depois, ainda em 07/12/2026, o Prescritor pediu uma pesquisa nas bulas para a Via de administração já vir escolhida em
 cada medicamento. A Via principal (ADR 0015) está feita, testada e conferida na demonstração, e passou por uma revisão
 de acessibilidade e por uma revisão de código no nível máximo, cujos achados de código foram corrigidos. Em seguida, o
-Prescritor decidiu as vias que a pesquisa e a revisão deixaram para ele (O que foi feito). Nada disso está publicado: o
-próximo passo é dele, publicar e decidir se as notas e o relatório da pesquisa entram no repositório (Pendências).
-Também esperam uma decisão dele os erros de cadastro que a pesquisa achou no catálogo, o propósito do Nome e do Cargo
-em "Criar o favorito", a exenatida e a somatropina 12 UI, e falta ele conferir a ceftriaxona IM pelo Favorito no iSaúde
-(Pendências).
+Prescritor decidiu as vias que a pesquisa e a revisão deixaram para ele (O que foi feito), e, a pedido dele, tudo foi
+publicado (`94615c8`). O Favorito não precisa ser recriado, porque o `favorito.js` não mudou. O próximo passo é dele:
+conferir a Via principal e a ceftriaxona IM pelo Favorito no iSaúde, com Ctrl+F5, e decidir se as notas e o relatório da
+pesquisa entram no repositório (Pendências). Também esperam uma decisão dele os erros de cadastro que a pesquisa achou
+no catálogo, o propósito do Nome e do Cargo em "Criar o favorito", a exenatida e a somatropina 12 UI (Pendências).
 
 ## A proposta
 
@@ -71,7 +71,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   revisões; conferido na demonstração, e no iSaúde ainda a conferir): receitar as linhas que a página recusava pela
   Unidade de fornecimento, como a ceftriaxona IM e a EV, com a seringa como Unidade de dose dos injetáveis e a lista de
   Unidades de dose só com as que servem ao Produto.
-- **A Via principal** (07/12/2026, ADR 0015; sem publicar): escolhido o Produto, a Via de administração
+- **A Via principal** (07/12/2026, ADR 0015; publicado; no iSaúde ainda a conferir): escolhido o Produto, a Via de administração
   já vem com a que a bula registrada na ANVISA dá como única ou principal, e o Prescritor a confere.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
   pediatria continua no Novo item, com a dose digitada pelo Prescritor, como sempre.
@@ -493,6 +493,11 @@ Em 07/12/2026, depois da publicação, a pedido do Prescritor:
 
   Conferido na demonstração, sem erro no console: a cefazolina vem "Intravenosa"; o soro em frasco, em "Escolha"; o
   Padrão do soro, "Nasal".
+- **A publicação:** a pedido do Prescritor, o push levou o GitHub de `9a712ee` a `94615c8`, com a Via principal e as
+  decisões dele. O Pages publicou em cerca de 20 segundos. Conferido com `curl` nos arquivos publicados (a tabela com 539
+  linhas, 16 delas sem Via principal; `viaPrincipal` e `porViaDe` na Montagem; a leitura nova da Renovação; a tela) e na
+  página publicada, na demonstração: ela abre, a benzatina vem "Intramuscular", e o console não tem erro. O
+  `favorito.js` não mudou, e o Favorito não precisa ser recriado.
 
 Conferido no iSaúde:
 
@@ -510,6 +515,10 @@ Conferido no iSaúde:
 
 A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, nunca valores do paciente.
 
+- **A Via principal pelo Favorito** (publicada em 07/12/2026, `94615c8`): conferir que, escolhido o Produto, a Via de
+  administração já vem escolhida (a dipirona em comprimido, "Oral"; a benzatina, "Intramuscular"), que o Padrão e o
+  item da lista mantêm a via deles e que a água destilada e o soro fisiológico em frasco ficam em "Escolha". Se a página
+  abrir sem as mudanças, ou em branco, recarregar com Ctrl+F5.
 - **A ceftriaxona IM pelo Favorito:** as linhas recusadas do catálogo foram publicadas em 07/12/2026 (`c15e0ed`).
   Conferir que a busca separa a ceftriaxona IM da EV, que a IM vem com "frasco-ampola" e "Intramuscular" já escolhidos e
   que ela sai no Receituário de antimicrobiano. Se a página abrir sem as mudanças, recarregar com Ctrl+F5.
