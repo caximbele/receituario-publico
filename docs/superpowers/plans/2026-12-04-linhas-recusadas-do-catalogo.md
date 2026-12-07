@@ -39,8 +39,10 @@ arquivo no commit dela.
    metoclopramida" | "5 mg/ml"). O CATMAT liga a Unidade de fornecimento ao PDM, e não ao item, e por isso:
    - o princípio ativo, a concentração e a forma vêm da descrição do item; sem concentração nela, a linha não se
      confirma;
-   - a Unidade de fornecimento é a mais usada nas compras do item; sem compras, é a da linha, se estiver na lista do PDM,
-     ou a única do PDM. Ela precisa ser uma palavra que a Receita escreve (ampola, frasco, frasco-ampola, seringa,
+   - a Unidade de fornecimento é a da linha, quando as compras do item a usam, e senão a mais usada nelas; sem compras, é
+     a da linha, se estiver na lista do PDM, ou a única do PDM. Assim ficam as apresentações do mesmo item, como as 4
+     seringas de paliperidona (achado na Task 1 e decidido pelo Prescritor em 06/12/2026; antes, a regra dizia só "a mais
+     usada nas compras"). Ela precisa ser uma palavra que a Receita escreve (ampola, frasco, frasco-ampola, seringa,
      bisnaga, tubete, bolsa…): "EMBALAGEM 60 DOSES" ou "MILILITRO" não servem;
    - a linha que, corrigida, fica igual a uma que já sai, ou a outra corrigida, é cópia e sai; entre duas corrigidas,
      fica a de código sem sufixo;
@@ -100,7 +102,7 @@ arquivo no commit dela.
   (`src/texto-para-colar.js`) e a `entrada(itens)` de `tests/formas.test.js` (demonstração, emissão `2026-11-26`).
 - Produces: as linhas corrigidas. As Tasks 2 e 3 não dependem delas.
 
-- [ ] **Step 1: Write the failing tests** em `tests/catalogo.test.js`:
+- [x] **Step 1: Write the failing tests** em `tests/catalogo.test.js`:
   - `os códigos do catálogo são únicos`: `new Set(catalogo.map((p) => p.codigo)).size === catalogo.length`.
   - `as linhas da decisão 3 saíram do catálogo`: nenhum dos 9 códigos da decisão 3, nem das cópias que a correção
     revelar (decisão 4), está no catálogo.
@@ -118,10 +120,14 @@ arquivo no commit dela.
   - `hidroxocobalamina 2,5 mg/ml em ampola de 2 ml`: BR0271651, Dose 1 ampola, via 14, dose única, Frase exatamente
     `Cloridrato de hidroxocobalamina 2,5 mg/ml — solução injetável. Aplicar 01 ampola por via intramuscular, dose
     única. Quantidade: 01 ampola de 2 ml.`
+  - `paliperidona nas 4 seringas` (acrescentado na execução): BR0411397-1 a -4 em seringa de 1, 1,5, 0,75 e 0,5 ml; a de
+    0,75 ml, Dose 1 seringa, via 14, dose única, sai `Palmitato de paliperidona 100 mg/ml — suspensão injetável de
+    liberação prolongada. Aplicar 01 seringa por via intramuscular, dose única. Quantidade: 01 (uma) seringa de 0,75
+    ml.`, e a Renovação devolve a mesma seringa.
 
-- [ ] **Step 2: Run** `node --test tests/catalogo.test.js`. Expected: FAIL (as cópias ainda estão, e há 60 recusados).
+- [x] **Step 2: Run** `node --test tests/catalogo.test.js`. Expected: FAIL (as cópias ainda estão, e há 60 recusados).
 
-- [ ] **Step 3: Escrever e rodar o script descartável.** Ele lê `dados/catalogo.js` linha a linha (cada Produto é uma
+- [x] **Step 3: Escrever e rodar o script descartável.** Ele lê `dados/catalogo.js` linha a linha (cada Produto é uma
   linha entre `export default [` e `];`, sem a vírgula do fim), tira as linhas da decisão 3, aplica as decisões 5 e 6 e,
   nas outras linhas confirmadas, os campos da pesquisa, pela tabela abaixo. Ele para se um código da tabela não existir
   ou existir mais de uma vez. Reescreve o arquivo com `JSON.stringify` por linha, as chaves na ordem de antes e as
@@ -142,19 +148,32 @@ arquivo no commit dela.
   | "bisnaga oftálmica" | "bisnaga", com a forma "Pomada oftálmica" |
   | "unidade aplicador preenchido" | "unidade" |
 
-- [ ] **Step 4: Run** `node --test tests/`. Expected: PASS em todos.
+- [x] **Step 4: Run** `node --test tests/`. Expected: PASS em todos.
 
-- [ ] **Step 5: Conferir o diff.** `git diff -U0 dados/catalogo.js | grep -c '^-{'` é o número de códigos da tabela do
+- [x] **Step 5: Conferir o diff.** `git diff -U0 dados/catalogo.js | grep -c '^-{'` é o número de códigos da tabela do
   script (tirados mais corrigidos), e `git diff -U0 dados/catalogo.js | grep -c '^+{'` é o de corrigidos.
 
-- [ ] **Step 6: Preencher a seção "As linhas" do ADR 0014** com a tabela do script e os códigos de `NAO_CONFIRMADOS`.
+- [x] **Step 6: Preencher a seção "As linhas" do ADR 0014** com a tabela do script e os códigos de `NAO_CONFIRMADOS`.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add dados/catalogo.js tests/catalogo.test.js docs/adr/0014-catalogo-corrigido-por-script.md CONTEXT.md docs/pesquisa/catmat-das-linhas-recusadas.md docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md
 git commit -m "Linhas recusadas do catálogo corrigidas pelo CATMAT, com a ceftriaxona IM e EV (ADR 0014)"
 ```
+
+**Achado na execução (06/12/2026), decidido pelo Prescritor no mesmo dia:** algumas linhas são apresentações diferentes
+do mesmo item do CATMAT, e "a mais usada nas compras" as juntaria numa só. As 4 seringas de paliperidona (0,5, 0,75, 1 e
+1,5 ml) aparecem todas nas compras, e ao pé da letra virariam a de 1 ml, com 3 saindo como cópia. O Prescritor decidiu
+que fica a Unidade de fornecimento da linha quando as compras do item a usam (a decisão 4 foi emendada). Por isso a
+budesonida em aerossol (bucal e nasal) ficou em 200 doses, a insulina asparte BR0383688-1 em seringa de 3 ml e a
+metilcelulose BR0273694-1 em seringa de 2 ml, e o teste `paliperidona nas 4 seringas` entrou. O resultado: 39 linhas
+corrigidas, 13 tiradas (as 9 da decisão 3 e 4 cópias que a correção revelou: BR0268296, BR0305428-2, BR0274467-2 e
+BR0395728-3) e 9 não confirmadas, todas no ADR 0014. As 2 metilceluloses foram corrigidas, mas a forma do CATMAT,
+"Solução intra-ocular", não está na tabela de Unidades de dose: continuam recusadas, agora pela forma, como a
+nebulização. O diff teve 52 linhas `-{` e 39 `+{`, e nenhuma outra linha mudou. Conferido na demonstração, pelo
+navegador do app, sem erro no console: a ceftriaxona IM aparece separada da EV na busca, a Unidade de dose vem só com
+"frasco-ampola" e a Via só com "Intramuscular", as duas já escolhidas, e o item sai no Receituário de antimicrobiano.
 
 ### Task 2: A seringa como Unidade de dose
 
