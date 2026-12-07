@@ -53,6 +53,9 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **O atendimento da USF** (27/11/2026, publicado): a lista dos Padrões começa fechada, para o Novo item ficar à vista
   (ADR 0013).
 - **A busca dos Padrões** (27/11/2026, publicado): achar o Padrão pelo nome, sem abrir nem percorrer a lista.
+- **As linhas recusadas do catálogo** (04 a 06/12/2026, ADR 0014; conferido na demonstração, e no iSaúde só depois da
+  publicação): receitar as linhas que a página recusava pela Unidade de fornecimento, como a ceftriaxona IM e a EV, com
+  a seringa como Unidade de dose dos injetáveis e a lista de Unidades de dose só com as que servem ao Produto.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
   pediatria continua no Novo item, com a dose digitada pelo Prescritor, como sempre.
 
@@ -73,7 +76,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | Caminho | O que é |
 |---|---|
 | `index.html`, `tela.js`, `estilo.css` | A página. A tela só lê e mostra: nenhuma regra fica em `tela.js`. |
-| `src/montagem.js` | A Montagem, a única regra da Receita: formas, unidades de dose, Quantidade, Frase, Tipo de receituário. |
+| `src/montagem.js` | A Montagem, a única regra da Receita: formas, Unidades de dose, Quantidade, Frase, Tipo de receituário. |
 | `src/padroes.js` | Quando o quadro Padrões aparece (`quadroDosPadroes`). |
 | `src/mensagem.js` | A mensagem do Favorito: telas aceitas (`TELAS`), sexo por extenso, nome sem o prontuário. |
 | `src/renovacao.js`, `src/texto-para-colar.js` | A Renovação e o Texto para colar. |
@@ -87,7 +90,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `docs/padroes-para-conferir.md` | Os Padrões aprovados, com a Frase de cada um, as notas da revisão e as fontes. |
 | `docs/pesquisa/tela-da-upa.md` | O DOM da tela da UPA, o cadastro do paciente, a unidade logada e o que foi conferido. |
 | `docs/pesquisa/catmat-das-linhas-recusadas.md` | Cada linha que a Montagem recusa pela Unidade de fornecimento, conferida no CATMAT, com a fonte. |
-| `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado, menos a conferência na UPA (os passos não foram marcados). |
+| `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado e conferido pelo Prescritor na UAI em 04/12/2026 (os passos não foram marcados). |
 | `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), executado de 04 a 06/12/2026, uma Task por sessão, com os passos feitos marcados. |
 | `tests/` | Os testes do motor, do catálogo, da lista de Unidades de dose, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
 | `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0014). |
@@ -102,7 +105,9 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   catálogo e os itens, e devolve, por item, a Frase, a conta, os erros e os alertas; as Receitas separadas por Tipo de
   receituário; e os bloqueios (CPF, justificativa, Notificação de Receita). As tabelas que mandam nela: `TIPOS_DE_RECEITA`
   (Vias, validade, CPF), `FORMAS` (Unidades de dose por forma), `POSOLOGIAS` (tipos de Posologia e como contam as
-  Tomadas) e `TETOS_DA_DOSE`. Cada regra cita a norma ou a decisão que a criou.
+  Tomadas) e `TETOS_DA_DOSE`. Cada regra cita a norma ou a decisão que a criou. Um Produto do catálogo pode trazer
+  `viasAdministracao`, que limita as Vias de administração (`viasPermitidas`): a ceftriaxona IM só sai pela via
+  intramuscular, e a EV, pela intravenosa.
 - **A Renovação** (`src/renovacao.js`) só devolve a linha do Texto para colar se, montada de novo, ela der a mesma Frase
   sob o mesmo título de Receituário. Por isso uma mudança na Frase pode impedir a Renovação de Receitas antigas:
   `tests/padroes.test.js` confere a volta de todos os Padrões.
@@ -135,7 +140,8 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   `credential.helper`, e o push só passa com o Git Credential Manager:
   `git -c credential.helper=manager push origin main`. O Pages leva cerca de um minuto, e o navegador guarda os
   arquivos por até 10 minutos. Para conferir o que foi publicado: `curl` no arquivo em
-  `https://caximbele.github.io/receituario-publico/` com um `?v=` qualquer, e um `grep` simples.
+  `https://caximbele.github.io/receituario-publico/` com um `?v=` qualquer, e um `grep` simples. Os commits ainda não
+  publicados aparecem em `git log --oneline origin/main..HEAD`.
 - **Revisões:** a de acessibilidade se faz na página, pelo navegador do app (teclado, foco, contraste do texto e das
   bordas, alvo de 24 px, zoom de 200% e 400%).
   A revisão de código no nível máximo usa muitos agentes e custa caro: só quando o Prescritor pedir.
@@ -148,11 +154,25 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   novo, pôr `.claude/` e `/Backup/` no `.git/info/exclude` antes de copiar a `Backup/` para dentro dele. A memória do
   Claude Code fica no perfil do usuário, fora da pasta, e não vai junto: o que ela guarda está neste arquivo. No outro
   computador, instalar o Node 26 e o Git e, na sessão nova, pedir para ler este arquivo, o `CONTEXT.md` e o plano em
-  execução. O push pede o login do GitHub, que é do Prescritor.
+  execução, se houver. O push pede o login do GitHub, que é do Prescritor.
 
 ## O que foi feito
 
-Antes de 26/11/2026, o Receituário já montava, imprimia e renovava Receitas pela SOAP e pela Renovação de receita.
+**O começo, até 19/11/2026.** O Receituário nasceu no repositório "prescritor", com a spec das Fases 1 a 3 e os ADRs
+0001 a 0008, que não estão aqui (ver "O que ficou no 'prescritor'"). Esta pasta começou como a saída de publicação
+dele: o 1º commit, `1be829e` ("Publicação do Receituário (prescritor db83e1a)", de 19/11/2026), já trazia:
+- o Favorito, que lia o paciente na SOAP e na Renovação de receita, sem escrever nada no iSaúde, e a página "Criar o
+  favorito";
+- a Montagem, uma função pura: o Tipo de receituário de cada item (simples, de antimicrobiano, de agonista de GLP-1 e de
+  Controle Especial), a Quantidade a dispensar, a Frase, o texto livre e os bloqueios (o CPF, a justificativa e a
+  Notificação de Receita);
+- o impresso compacto, com as Vias de cada tipo, repartidas em folhas pela altura medida no papel (ADR 0006);
+- o Texto para colar e a Renovação, que o lê de volta (ADR 0008);
+- o catálogo do CATMAT, com 3.340 Produtos, feito pelo gerador do "prescritor", e a demonstração, com 3 pacientes
+  fictícios.
+
+Os testes ficaram no "prescritor": os de `tests/` foram escritos aqui, desde 26/11/2026, quando o Prescritor decidiu
+que esta pasta passa a ser a fonte (ADR 0009).
 
 Na manhã de 26/11/2026, direto na `main` e publicado (`ffaa210` a `ebabe95`): a escolha dos itens que saem em cada
 impressão, com a caixa "imprimir todos"; Imprimir e Copiar texto desligados com item marcado com erro; o Tipo de
@@ -169,7 +189,7 @@ Em 26/11/2026, no branch `prescritor-da-upa`, juntado na `main` e publicado no m
   estão no fim de `docs/padroes-para-conferir.md`.
 - **O quadro Padrões:** um clique preenche o Novo item, e o Enter confirma. O quadro some abaixo de 12 anos completos na
   data de emissão e, sem a data de nascimento, aparece com um alerta.
-- **O motor:** loção, xampu e solução tópica são prescritos em aplicação; a solução, em ml; o envelope virou unidade de
+- **O motor:** loção, xampu e solução tópica são prescritos em aplicação; a solução, em ml; o envelope virou Unidade de
   dose. O "se necessário" ganhou a condição "congestão nasal". O Padrão pode trazer Recomendações fixas.
 - **O Favorito:**
   - lê a tela da UPA ("Atendimentos de Consultório", `clinical_attendances`), com a data de nascimento e o CPF tirados
