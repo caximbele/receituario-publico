@@ -28,10 +28,11 @@ Depois, ainda em 07/12/2026, o Prescritor pediu uma pesquisa nas bulas para a Vi
 cada medicamento. A Via principal (ADR 0015) está feita, testada e conferida na demonstração, e passou por uma revisão
 de acessibilidade e por uma revisão de código no nível máximo, cujos achados de código foram corrigidos. Em seguida, o
 Prescritor decidiu as vias que a pesquisa e a revisão deixaram para ele (O que foi feito), e, a pedido dele, tudo foi
-publicado (`94615c8`). O Favorito não precisa ser recriado, porque o `favorito.js` não mudou. O próximo passo é dele:
-conferir a Via principal e a ceftriaxona IM pelo Favorito no iSaúde, com Ctrl+F5, e decidir se as notas e o relatório da
-pesquisa entram no repositório (Pendências). Também esperam uma decisão dele os erros de cadastro que a pesquisa achou
-no catálogo, o propósito do Nome e do Cargo em "Criar o favorito", a exenatida e a somatropina 12 UI (Pendências).
+publicado (`94615c8`). O Favorito não precisa ser recriado, porque o `favorito.js` não mudou. Não há trabalho pela
+metade. O próximo passo é dele: conferir a Via principal e a ceftriaxona IM pelo Favorito no iSaúde, com Ctrl+F5, e
+decidir se as notas e o relatório da pesquisa entram no repositório (Pendências). Também esperam uma decisão dele os
+erros de cadastro que a pesquisa achou no catálogo, o propósito do Nome e do Cargo em "Criar o favorito", a exenatida e
+a somatropina 12 UI (Pendências). Numa sessão nova, o trabalho sai das Pendências ou de um pedido novo dele.
 
 ## A proposta
 
@@ -109,6 +110,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `docs/pesquisa/tela-da-upa.md` | O DOM da tela da UPA, o cadastro do paciente, a unidade logada e o que foi conferido. |
 | `docs/pesquisa/catmat-das-linhas-recusadas.md` | Cada linha que a Montagem recusa pela Unidade de fornecimento, conferida no CATMAT, com a fonte. |
 | `docs/pesquisa/via-principal-pela-bula.md` | A pesquisa nas bulas da Via principal (ADR 0015): a regra da forma, as exceções, os casos ambíguos e os erros de cadastro achados. As notas de cada pesquisador, com a fonte de cada Produto, estão em `research_notes/Via de administração principal pela bula/`, fora do git. |
+| `research_notes/Via de administração principal pela bula/`, `reports/` | As notas dos seis pesquisadores e o relatório original da pesquisa nas bulas (skill deep-research, 07/12/2026). Ficam fora do git, sem estar no `.git/info/exclude`: um `git add -A` os publicaria. O Prescritor decide se entram no repositório, onde ficam públicos. A cópia do relatório que vale para o projeto é a de `docs/pesquisa/`. |
 | `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado e conferido pelo Prescritor na UAI em 04/12/2026 (os passos não foram marcados). |
 | `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), executado de 04 a 06/12/2026, uma Task por sessão, com os passos feitos marcados. |
 | `tests/` | Os testes do motor, do catálogo, da lista de Unidades de dose, da Via principal, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
@@ -168,7 +170,14 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   `git -c credential.helper=manager push origin main`. O Pages leva cerca de um minuto, e o navegador guarda os
   arquivos por até 10 minutos. Para conferir o que foi publicado: `curl` no arquivo em
   `https://caximbele.github.io/receituario-publico/` com um `?v=` qualquer, e um `grep` simples. Os commits ainda não
-  publicados aparecem em `git log --oneline origin/main..HEAD`.
+  publicados aparecem em `git log --oneline origin/main..HEAD`. Em 07/12/2026, o Pages publicou em cerca de 20 segundos;
+  além do `curl`, vale abrir a página publicada no navegador do app, na demonstração, e ver o console.
+- **Pesquisa na web:** a skill deep-research divide o trabalho entre pesquisadores e grava as notas em `research_notes/`
+  e o relatório em `reports/`; a cópia que vale para o projeto vai para `docs/pesquisa/`. Na pesquisa das vias, o
+  Bulário Eletrônico da ANVISA não abriu (é uma aplicação em JavaScript, e a chamada direta à API foi bloqueada pelas
+  permissões da sessão), e os créditos do Firecrawl acabaram no meio: as bulas vieram de PDFs dos fabricantes e de sites
+  que reproduzem o texto aprovado. Para decisões clínicas em lote, as perguntas com opções, a proposta da pesquisa
+  primeiro, funcionaram bem com o Prescritor.
 - **Revisões:** a de acessibilidade se faz na página, pelo navegador do app ou pela extensão Claude in Chrome (teclado,
   foco, contraste do texto e das bordas, alvo de 24 px, zoom de 200% e 400%). Na extensão, a rolagem pelo teclado é
   suave, e a posição se mede 1 s depois da tecla; o zoom se confere num iframe do tamanho da janela dividido pelo zoom
@@ -176,13 +185,15 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   A revisão de código no nível máximo usa muitos agentes e custa caro: só quando o Prescritor pedir. Na de 07/12/2026,
   os revisores rodaram scripts só de leitura sobre o catálogo inteiro (a volta pela Renovação, a lista contra a
   Montagem, a Receita antiga contra a nova), e só quem coordenava usou a extensão, para eles não disputarem a aba. O que
-  muda a Dose de uma insulina pede atenção à parte: o teto dela é em UI.
+  muda a Dose de uma insulina pede atenção à parte: o teto dela é em UI. Na da Via principal, também de 07/12/2026, foi
+  igual: os verificadores montaram as Receitas por script, e só quem coordenava usou o navegador do app.
 - **Depois de publicar uma mudança em `favorito.js`:** o Prescritor recria o Favorito na página "Criar o favorito",
   recarregada com Ctrl+F5, e apaga o antigo. O link leva o código dentro, e o Favorito antigo continua com o código
   antigo.
 - **Levar para outro computador:** copiar a pasta inteira, com a pasta oculta `.git`, que leva os commits ainda sem
   push. Um clone do GitHub não os tem, e o push da `main` publica a página. Fora do git, só a cópia da pasta leva o
-  `.claude/launch.json` e a `Backup/`; a cópia antiga `receituario-publico-main/` pode ficar para trás. Num clone
+  `.claude/launch.json`, a `Backup/` e as notas e o relatório da pesquisa nas bulas (`research_notes/` e `reports/`); a
+  cópia antiga `receituario-publico-main/` pode ficar para trás. Num clone
   novo, pôr `.claude/` e `/Backup/` no `.git/info/exclude` antes de copiar a `Backup/` para dentro dele. A memória do
   Claude Code fica no perfil do usuário, fora da pasta, e não vai junto: o que ela guarda está neste arquivo. No outro
   computador, instalar o Node 26 e o Git e, na sessão nova, pedir para ler este arquivo, o `CONTEXT.md` e o plano em
@@ -446,7 +457,8 @@ Em 07/12/2026, depois da publicação, a pedido do Prescritor:
   bombinhas.
 - **Os testes** (`tests/via-principal.test.js`): todo Produto tem uma Via principal permitida, a tabela só traz o que a
   forma não dá, 16 casos e os Padrões, que concordam com a Via principal, menos o cetoconazol xampu da pitiríase
-  versicolor, que fica na dermatológica. A Montagem, a Frase e a Renovação não mudaram.
+  versicolor, que fica na dermatológica. A Montagem, a Frase e a Renovação não mudaram nesse passo; a revisão de código,
+  abaixo, mudou a Frase em três casos raros.
 - Conferido na demonstração, pelo navegador do app, sem erro no console: a dipirona em comprimido vem "Oral"; a
   benzatina, "Intramuscular", e sai "Aplicar 01 frasco-ampola por via intramuscular, dose única."; a ceftriaxona IM, só
   com "Intramuscular"; o tiotrópio, "Inalatória por via oral"; a enoxaparina, "Subcutânea"; o metronidazol gel,
@@ -497,7 +509,9 @@ Em 07/12/2026, depois da publicação, a pedido do Prescritor:
   decisões dele. O Pages publicou em cerca de 20 segundos. Conferido com `curl` nos arquivos publicados (a tabela com 539
   linhas, 16 delas sem Via principal; `viaPrincipal` e `porViaDe` na Montagem; a leitura nova da Renovação; a tela) e na
   página publicada, na demonstração: ela abre, a benzatina vem "Intramuscular", e o console não tem erro. O
-  `favorito.js` não mudou, e o Favorito não precisa ser recriado.
+  `favorito.js` não mudou, e o Favorito não precisa ser recriado. O registro da publicação neste arquivo também foi
+  publicado (`e8d7c1c`).
+- **Este arquivo**, completado antes de um /clear.
 
 Conferido no iSaúde:
 
@@ -618,8 +632,8 @@ A fazer no código e nos documentos:
   Prescritor, entra no repositório. A pasta `Backup/` (a auditoria do iSaúde de 12 e 13/11/2026) nunca entra no git.
 - **O estilo:** texto de tela, de documento e de commit em português, com os termos do `CONTEXT.md`. Commit de uma
   frase, sem prefixo. O próximo ADR é o 0016.
-- **As decisões clínicas são do Prescritor:** Doses, Posologias, durações, Quantidades fixas e o que entra ou sai do
-  catálogo. Mostrar a fonte (bula, literatura, CATMAT) e deixar a escolha com ele. Os logins, no iSaúde e no GitHub,
+- **As decisões clínicas são do Prescritor:** Doses, Posologias, durações, Quantidades fixas, as Vias principais e o
+  que entra ou sai do catálogo. Mostrar a fonte (bula, literatura, CATMAT) e deixar a escolha com ele. Os logins, no iSaúde e no GitHub,
   também são dele.
 - **Antes de um /clear ou de levar a pasta para outro computador:** completar este arquivo e fazer o commit, sem push.
 - **Conferir a tela no navegador:** os testes do Node cobrem só `src/`. O que é da tela (mouse, teclado, foco, rolagem,
