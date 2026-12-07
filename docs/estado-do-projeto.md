@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 06/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0014. Ao
+Atualizado em 07/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0014. Ao
 fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 
 ## Onde paramos
@@ -18,6 +18,12 @@ Em 06/12/2026, a Task 4, a revisão desde `29437c5` e o fechamento, concluiu o p
 página publicada, que o Favorito abre no iSaúde, só recebe a correção pelo push, que sai com o pedido do Prescritor;
 depois dele, a ceftriaxona IM se confere pelo Favorito, no iSaúde, que é do Prescritor (Pendências). O próximo passo
 sai das Pendências, no fim deste arquivo, ou de um pedido novo do Prescritor.
+
+Ainda em 06/12/2026, antes do push, o Prescritor pediu uma revisão de acessibilidade aprofundada pela extensão Claude in
+Chrome e, em 07/12/2026, uma revisão de código no nível máximo das Tasks e dessa revisão. As duas corrigiram o que
+acharam: o anúncio do item que entra ou sai da lista, o teto de 100 UI da insulina em outras Unidades de dose, a lista
+das insulinas só em ml e a busca com ponto de milhar (O que foi feito). Ficaram para ele o propósito do Nome e do Cargo
+em "Criar o favorito" e a exenatida (Pendências).
 
 ## A proposta
 
@@ -105,7 +111,8 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   catálogo e os itens, e devolve, por item, a Frase, a conta, os erros e os alertas; as Receitas separadas por Tipo de
   receituário; e os bloqueios (CPF, justificativa, Notificação de Receita). As tabelas que mandam nela: `TIPOS_DE_RECEITA`
   (Vias, validade, CPF), `FORMAS` (Unidades de dose por forma), `POSOLOGIAS` (tipos de Posologia e como contam as
-  Tomadas) e `TETOS_DA_DOSE`. Cada regra cita a norma ou a decisão que a criou. Um Produto do catálogo pode trazer
+  Tomadas) e `TETOS_DA_DOSE`. Cada regra cita a norma ou a decisão que a criou. A insulina em ml, seringa, ampola ou
+  frasco-ampola tem o teto da UI, contado nas UI da Dose (`uiDeUma`). Um Produto do catálogo pode trazer
   `viasAdministracao`, que limita as Vias de administração (`viasPermitidas`): a ceftriaxona IM só sai pela via
   intramuscular, e a EV, pela intravenosa.
 - **A Renovação** (`src/renovacao.js`) só devolve a linha do Texto para colar se, montada de novo, ela der a mesma Frase
@@ -113,7 +120,8 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   `tests/padroes.test.js` confere a volta de todos os Padrões.
 - **A tela** (`tela.js`) guarda só a lista de itens e chama a Montagem a cada mudança. `opcoesDoProduto` põe na lista
   de Unidade de dose só as que servem ao Produto (`unidadesQueServem`, de `src/montagem.js`), e a única já vem
-  escolhida, menos o ml do líquido oral fora da lista curada de gotas (`foraDaListaDeGotas`). `mostrarTopo` decide se
+  escolhida, menos o ml do líquido oral fora da lista curada de gotas e o da insulina (`unidadeEmBranco`).
+  `anunciarLista` diz ao leitor de tela o item que entrou, foi gravado ou saiu da lista. `mostrarTopo` decide se
   o quadro Padrões aparece; `usarPadrao` preenche o Novo item com uma cópia do Padrão; o botão `#abrir-padroes` abre e fecha a
   lista. A busca `#buscar-padrao`, na linha do título, mostra por cima da tela os Padrões que `buscarPadroes`
   (`src/busca.js`) acha, no padrão da busca do Medicamento, mas com o 1º achado já em foco: o Enter o passa a
@@ -130,7 +138,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **Rodar:** o servidor "receituario" do `.claude/launch.json`, em `http://localhost:8123/`. Os módulos ES não carregam
   em `file://`. O `.claude/` fica só neste computador (`.git/info/exclude`); num clone novo, qualquer servidor HTTP
   estático na porta 8123 serve, de preferência sem cache.
-- **Testar:** `node --test tests/` (Node 26). Em 06/12/2026 eram 125 testes, todos passando.
+- **Testar:** `node --test tests/` (Node 26). Em 07/12/2026 eram 128 testes, todos passando.
 - **O Favorito:** a regra fica em `favorito.js`; os testes simulam os globais do navegador em `tests/favorito.test.js`.
   No iSaúde, ele se confere rodando o mesmo código pelo console da página, com `alert` interceptado e `window.open`
   trocado por uma função que devolve `null`: o código para nas conferências de tela, nome e unidade, sem abrir a
@@ -142,8 +150,10 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   arquivos por até 10 minutos. Para conferir o que foi publicado: `curl` no arquivo em
   `https://caximbele.github.io/receituario-publico/` com um `?v=` qualquer, e um `grep` simples. Os commits ainda não
   publicados aparecem em `git log --oneline origin/main..HEAD`.
-- **Revisões:** a de acessibilidade se faz na página, pelo navegador do app (teclado, foco, contraste do texto e das
-  bordas, alvo de 24 px, zoom de 200% e 400%).
+- **Revisões:** a de acessibilidade se faz na página, pelo navegador do app ou pela extensão Claude in Chrome (teclado,
+  foco, contraste do texto e das bordas, alvo de 24 px, zoom de 200% e 400%). Na extensão, a rolagem pelo teclado é
+  suave, e a posição se mede 1 s depois da tecla; o zoom se confere num iframe do tamanho da janela dividido pelo zoom
+  (1366×768 com 400% dá cerca de 341×160 px).
   A revisão de código no nível máximo usa muitos agentes e custa caro: só quando o Prescritor pedir.
 - **Depois de publicar uma mudança em `favorito.js`:** o Prescritor recria o Favorito na página "Criar o favorito",
   recarregada com Ctrl+F5, e apaga o antigo. O link leva o código dentro, e o Favorito antigo continua com o código
@@ -332,6 +342,63 @@ Em 06/12/2026, por fim, a pedido do Prescritor:
   do `modo` repetida em `unidadesQueServem` e em `montarReceita`, que o teste "a lista é a das Unidades de dose que a
   Montagem aceita" mantém iguais.
 
+Em 06/12/2026, antes do push, a pedido do Prescritor:
+
+- **A revisão de acessibilidade pela extensão Claude in Chrome**, na demonstração e em "Criar o favorito", sem
+  Lighthouse nem axe:
+  - por script na página: o contraste de todo texto visível e das bordas dos campos, o alvo de 24 px (com a exceção do
+    espaço), os nomes, as referências ARIA, os ids, os títulos e as regiões;
+  - pelo teclado: a ordem do Tab, o foco visível, nenhum campo embaixo do topo ou da barra, as duas buscas, o erro que
+    leva o foco ao campo, a prévia (diálogo modal, Esc e rolagem), Copiar texto, tirar e Renovar;
+  - a lista de Unidades de dose desta leva: o sulfato ferroso, a ceftriaxona IM, a enoxaparina, a benzatina e o
+    fenoterol;
+  - num iframe: 320 px, o zoom de 200% e 400% e o espaçamento de texto ampliado, sem rolagem lateral nem texto cortado,
+    também com item na lista e com a prévia aberta.
+- **O que ela corrigiu:** o item que entra ou sai da lista não era anunciado ao leitor de tela (WCAG 4.1.3), porque o
+  foco volta ao Medicamento. A 1ª correção fez do resumo da barra ("Saem: …") uma região de status; a revisão de código
+  de 07/12/2026 achou que o item bloqueado não muda o resumo e a trocou por um anúncio próprio (abaixo). Renovar e
+  Copiar texto já anunciavam.
+- **O que ficou como está:**
+  - a borda dos botões dos Padrões e dos atalhos, a 2,56:1: o texto já identifica o botão, e a WCAG 1.4.11 não exige a
+    borda nesse caso;
+  - o botão do calendário de "Início do tratamento", com o contorno de foco do próprio Chrome, mais fino que o da
+    página;
+  - a marca d'água da demonstração na prévia, clara de propósito: o aviso está também no selo e no quadro do pé da Via;
+  - "im" e "ev" na forma da ceftriaxona, que o leitor de tela pode ler como palavras (WCAG 3.1.4, nível AAA);
+  - em "Criar o favorito", o link do Favorito só vai para a barra arrastado, o que é função do Chrome, fora da WCAG
+    2.5.7;
+  - a contagem das duas buscas, que é reescrita a cada tecla, como nas buscas acessíveis, que anunciam o total depois de
+    cada letra.
+
+Em 07/12/2026, antes do push, a pedido do Prescritor:
+
+- **A revisão de código no nível máximo**, desde `29437c5` e das mudanças ainda sem commit, com 5 olhares, uma
+  verificação por candidato e uma varredura, e o comportamento conferido no Chrome pela extensão. Mais de 10 mil
+  Receitas antigas voltam pela Renovação com a mesma Frase, a lista de Unidades de dose e a Montagem concordam em todo o
+  catálogo, e as 52 linhas do ADR 0014 batem campo a campo. Ela achou 6 problemas, todos corrigidos:
+  - **O teto da insulina em outras Unidades de dose:** "1 seringa" da caneta de insulina asparte 30/70 de 3 ml
+    (BR0383688-1, liberada na Task 1) são 300 UI e saíam sem alerta, como já saíam "1 frasco-ampola" da regular e da NPH
+    da rede (1.000 UI), a ampola e o ml. Agora a insulina em ml, seringa, ampola ou frasco-ampola tem o teto de 100 UI,
+    contado nas UI da Dose, quando a concentração diz as UI por ml: "A Dose de 1 seringa, 300 UI, passa de 100 UI por
+    Tomada: confira.".
+  - **As insulinas só em ml:** 6 insulinas fora da rede, sem as UI por ml na concentração (detemir BR0337472, lispro +
+    protamina BR0276235, BR0405965, BR0401324 e BR0401325, NPH + regular 70/30 em frasco BR0342445), vinham com o ml já
+    escolhido, e um "10" pensado em UI saía "Aplicar 10 ml". O Prescritor decidiu que elas vêm em "Escolha", como o
+    sulfato ferroso. Os outros injetáveis só em ml continuam como ele decidiu em 06/12/2026.
+  - **O anúncio da lista:** o resumo da barra não muda com o item bloqueado (sem CPF, com Notificação de Receita), e
+    nada era anunciado. Agora, depois que o foco volta ao Medicamento, um anúncio só para o leitor de tela diz "Item 3
+    acrescentado à lista.", "Item 2 gravado." ou "Item 2 tirado da lista.", com o resumo e o motivo de Imprimir
+    desligado.
+  - **A busca com ponto de milhar:** "alfaepoetina 40000" não achava a alfaepoetina 40.000 UI, corrigida na Task 1, e o
+    mesmo valia para 81 linhas, como "benzilpenicilina 1200000". Agora o ponto de milhar sai da consulta e do nome.
+  - **Os documentos:** o comentário que dizia que todo item era anunciado; a conta dos líquidos orais só em ml, que são
+    316 com o catálogo da Task 1, e não 310; o comentário MULTIDOSE, que dava a seringa como dose única.
+- **O que ela descartou:** a lista vazia dos Produtos recusados, decidida na Task 3, e a gota sem as gotas por ml em 3
+  líquidos orais sem conversão, como a vacina oral da poliomielite, que se dá em gotas.
+- Conferido no Chrome, pela extensão, sem erro no console: o alerta da caneta, a NPH + regular em "Escolha", os
+  anúncios de acrescentar, gravar e tirar, também do item bloqueado, e a busca da alfaepoetina. Os testes passaram a
+  128.
+
 Conferido no iSaúde:
 
 - Em 27/11/2026, o Prescritor confirmou que o Favorito publicado funciona na SOAP e na Renovação de receita (nova e em
@@ -376,9 +443,10 @@ A fazer no código e nos documentos:
   ao todo, e só esses dois são da rede. Entre eles estão a metilcelulose BR0273694 e BR0273694-1, corrigida na Task 1,
   com a forma do CATMAT, "Solução intra-ocular", e dois injetáveis em "Pó + diluente": a somatropina 8 UI (BR0318988) e
   a folitropina alfa (BR0284842), que ainda tem "seringa preenchida" na Unidade de fornecimento. Se essa forma entrar na
-  tabela, a Unidade de fornecimento da folitropina precisa antes ser corrigida, como no ADR 0014.
-- **As gotas fora da lista curada** (achado na Task 3, em 06/12/2026): 310 líquidos orais não têm as gotas por ml e só
-  se receitam em ml, que a lista não escolhe sozinha. Entre eles há Produtos que se receitam em gotas, como o sulfato
+  tabela, a Unidade de fornecimento da folitropina precisa antes ser corrigida, como no ADR 0014. Escolhido, o Produto
+  recusado deixa a lista de Unidade de dose vazia, e o motivo só aparece no Enter.
+- **As gotas fora da lista curada** (achado na Task 3, em 06/12/2026): 316 líquidos orais (310 na Task 3, antes da
+  correção do catálogo) não têm as gotas por ml e só se receitam em ml, que a lista não escolhe sozinha. Entre eles há Produtos que se receitam em gotas, como o sulfato
   ferroso 125 mg/ml da rede (BR0292345). Pôr as gotas por ml num deles muda `dados/catalogo.js`, que não se edita à mão
   (ADRs 0009 e 0014): pede uma decisão do Prescritor, com a fonte de cada fator.
 
@@ -386,9 +454,19 @@ A fazer no código e nos documentos:
   nomes que servem, fica com o mais longo. Isso separa a UAI da UPA central. Mas não há teste desse caso, a ajuda de
   "Criar o favorito" ainda diz "antes do ' - '", e o ADR 0012 fala só do Estabelecimento.
 - **A renovação nova antes de salvar:** o Favorito não aceita a página `/saude/prescription_renewals/new`.
-- **Leitor de tela:** a página nunca foi testada com NVDA ou JAWS.
-- **Revisão automática:** nunca rodou. O Lighthouse roda pelo F12 do Chrome (aba Lighthouse), sem baixar nada; o axe
-  exige download, com o OK do Prescritor.
+- **O propósito do Nome e do Cargo em "Criar o favorito"** (WCAG 1.3.5, nível AA, achado em 06/12/2026): os dois campos
+  herdam o `autocomplete="off"` do formulário, e a norma pede `autocomplete="name"` e `"organization-title"`. Não mudou:
+  com o propósito marcado, o preenchimento automático do Chrome pode oferecer o endereço e o telefone salvos no perfil
+  para os campos da unidade, que saem no impresso. Decisão do Prescritor.
+- **A exenatida e o Receituário de agonista de GLP-1** (achado na revisão de código de 07/12/2026): as 3 linhas da
+  exenatida (BR0390440, -1 e -2) não estão marcadas como agonista de GLP-1, e a liraglutida está. Se a IN 360 a incluir,
+  ela sai na Receita simples. Conferir na IN 360 e, com o OK do Prescritor, corrigir por script, como no ADR 0014.
+- **A somatropina 12 UI** (BR0266963 e BR0404846): só em ml, já escolhido, e um "2" pensado em UI sai "2 ml" (16 UI),
+  sem alerta. A decisão de 07/12/2026 foi só para a insulina, e nenhuma delas é da rede.
+- **Leitor de tela:** a página nunca foi testada com NVDA ou JAWS. As revisões de 06 e 07/12/2026 conferiram os papéis,
+  os nomes e os anúncios pelo DOM, não pela fala.
+- **Revisão automática:** nunca rodou. O Lighthouse roda pelo F12 do Chrome (aba Lighthouse), sem baixar nada, e a
+  extensão Claude in Chrome não abre o F12; o axe exige download, com o OK do Prescritor.
 - **Ainda não entram:** a beclometasona (precisa do gerador do catálogo), a benzidamina, o naratriptano e o
   levofloxacino 750 mg.
 - **A tabela dos Padrões:** `docs/padroes-para-conferir.md` foi gerado por um script de rascunho, que não está no
