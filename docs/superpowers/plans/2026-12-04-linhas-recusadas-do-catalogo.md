@@ -301,10 +301,10 @@ várias opções, virou `emBranco`.
 **Files:**
 - Modify: `docs/estado-do-projeto.md`
 
-- [ ] **Step 1:** rodar `/mattpocock-skills:code-review` desde `29437c5`, com o ADR 0014 e este plano como spec, e
+- [x] **Step 1:** rodar `/mattpocock-skills:code-review` desde `29437c5`, com o ADR 0014 e este plano como spec, e
   corrigir o que for real, com o teste junto.
 
-- [ ] **Step 2:** atualizar `docs/estado-do-projeto.md`:
+- [x] **Step 2:** atualizar `docs/estado-do-projeto.md`:
   - em "O que foi feito", a correção (quantas linhas foram corrigidas, tiradas e não confirmadas), a seringa (com os 5
     Produtos em seringa sem conteúdo, do achado na Task 2) e a lista de Unidades de dose;
   - em "Pendências", trocar "As ampolas que a página recusa" e "O diclofenaco sódico 75 mg/ml" pelas linhas não
@@ -312,7 +312,7 @@ várias opções, virou `emBranco`.
   - em "Onde paramos", a conferência da ceftriaxona IM pelo Favorito, no iSaúde, que é do Prescritor;
   - nas regras, "O próximo ADR é o 0015".
 
-- [ ] **Step 3: Run** `node --test tests/`. Expected: PASS. Commit:
+- [x] **Step 3: Run** `node --test tests/`. Expected: PASS. Commit:
 
 ```bash
 git add docs/estado-do-projeto.md
@@ -321,3 +321,13 @@ git commit -m "Estado do projeto com as linhas recusadas do catálogo corrigidas
 
 - [ ] **Step 4:** push só com o pedido do Prescritor: `git -c credential.helper=manager push origin main`. O Favorito
   não precisa ser recriado.
+
+**A revisão da Task 4 (06/12/2026)**, dos padrões do repositório e da spec, desde `29437c5`, não achou requisito
+faltando, escopo a mais nem implementação errada. Ela levou a correções só em documentos, que entraram no commit do
+Step 3 com este plano e o ADR 0014: o termo "Unidade de fornecimento" numa linha do ADR e, no estado do projeto, a conta
+das linhas tiradas (12 das 60 recusadas, mais o diclofenaco 75 mg/ml, que não era recusado) e os 96 Produtos com a
+forma fora da tabela de Unidades de dose, entre eles 2 injetáveis em "Pó + diluente". Ficaram como estão os julgamentos
+sobre o código, como a conta do `modo` repetida em `unidadesQueServem` e em `montarReceita`, que um teste mantém
+iguais. A revisão notou também que a decisão 3 chama a BR0411397 de cópia de "uma linha que já sai", mas a BR0411397-3
+também era recusada, e pela decisão 4 ficaria a de código sem sufixo: valeu a lista da decisão 3, e as 4 seringas
+ficaram com os seus códigos, como o Prescritor decidiu.

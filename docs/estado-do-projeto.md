@@ -6,27 +6,18 @@ fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 ## Onde paramos
 
 Em 04/12/2026, o Prescritor informou que o Receituário publicado (`34aef26`), com a busca dos Padrões, está
-funcionando perfeitamente, na USF e na UAI. Não há trabalho pela metade: o próximo passo sai das Pendências, no fim
-deste arquivo, ou de um pedido novo do Prescritor.
+funcionando perfeitamente, na USF e na UAI.
 
-Depois, ainda em 04/12/2026, o Prescritor pediu a avaliação das ampolas intramusculares que a página recusa. O achado
-está nas Pendências, em "As ampolas que a página recusa". As decisões, tomadas com ele no mesmo dia, estão no ADR 0014
-e no plano `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md`, executado uma Task por sessão, na ordem
-2, 3, 1 e 4: os passos feitos estão marcados nele. A conferência das linhas no CATMAT está em
-`docs/pesquisa/catmat-das-linhas-recusadas.md`.
+Depois, ainda em 04/12/2026, o Prescritor pediu a avaliação das ampolas intramusculares que a página recusa. As
+decisões, tomadas com ele no mesmo dia, estão no ADR 0014 e no plano
+`docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md`, executado de 04 a 06/12/2026, uma Task por sessão,
+na ordem 2, 3, 1 e 4. A conferência das linhas no CATMAT está em `docs/pesquisa/catmat-das-linhas-recusadas.md`, e o
+que cada Task fez está em "O que foi feito".
 
-Ainda em 04/12/2026, a Task 2 do plano, a seringa como Unidade de dose, foi feita, revisada e corrigida. Na revisão, o
-Prescritor aceitou que os 5 Produtos em seringa sem conteúdo saiam só em seringa (ADR 0014).
-
-Em 06/12/2026, a Task 3, a lista só com as Unidades de dose que servem, foi feita, revisada e corrigida. O Prescritor
-decidiu que o ml do líquido oral fora da lista curada de gotas, como o sulfato ferroso 125 mg/ml da rede, não vem já
-escolhido (a decisão 8 do plano).
-
-Ainda em 06/12/2026, a Task 1, a correção das linhas recusadas do catálogo, foi feita: 39 linhas corrigidas, entre elas
-as 6 ceftriaxonas e as 4 seringas de paliperidona, 13 tiradas e 9 não confirmadas (ADR 0014). O Prescritor decidiu que as
-apresentações do mesmo item do CATMAT ficam (a decisão 4 do plano, emendada). A próxima é a Task 4: a revisão desde
-`29437c5` e o fechamento; o push, só com o pedido do Prescritor. Depois do push, a ceftriaxona IM se confere pelo Favorito,
-no iSaúde.
+Em 06/12/2026, a Task 4, a revisão desde `29437c5` e o fechamento, concluiu o plano. Não há trabalho pela metade. A
+página publicada, que o Favorito abre no iSaúde, só recebe a correção pelo push, que sai com o pedido do Prescritor;
+depois dele, a ceftriaxona IM se confere pelo Favorito, no iSaúde, que é do Prescritor (Pendências). O próximo passo
+sai das Pendências, no fim deste arquivo, ou de um pedido novo do Prescritor.
 
 ## A proposta
 
@@ -97,7 +88,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `docs/pesquisa/tela-da-upa.md` | O DOM da tela da UPA, o cadastro do paciente, a unidade logada e o que foi conferido. |
 | `docs/pesquisa/catmat-das-linhas-recusadas.md` | Cada linha que a Montagem recusa pela Unidade de fornecimento, conferida no CATMAT, com a fonte. |
 | `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado, menos a conferência na UPA (os passos não foram marcados). |
-| `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), em execução: uma Task por sessão, com os passos feitos marcados. |
+| `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), executado de 04 a 06/12/2026, uma Task por sessão, com os passos feitos marcados. |
 | `tests/` | Os testes do motor, do catálogo, da lista de Unidades de dose, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
 | `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0014). |
 | `docs/estado-do-projeto.md` | Este arquivo. |
@@ -291,9 +282,10 @@ Em 06/12/2026, depois, a pedido do Prescritor:
   `dados/catalogo.js` pelo CATMAT (ADR 0014). Das 60 linhas que a Montagem recusava pela Unidade de fornecimento:
   - 39 foram corrigidas por inteiro (nome, concentração, forma e Unidade de fornecimento). Entre elas, a ceftriaxona IM
     e a EV, cada uma só na sua via e com a via na forma ("pó para solução injetável im" e "… ev"); as 4 seringas de
-    paliperidona, agora "Palmitato de paliperidona"; a hidroxocobalamina 2,5 mg/ml em ampola de 2 ml;
-  - 13 saíram: as 9 cópias e o diclofenaco 75 mg/ml da decisão 3, e 4 cópias que a correção revelou (ácido nalidíxico,
-    carmelose, hialuronato de sódio 1 % e guaco);
+    paliperidona, agora "Palmitato de paliperidona"; a hidroxocobalamina 2,5 mg/ml em ampola de 2 ml. Delas, 37 saem
+    agora, e as 2 metilceluloses continuam recusadas, pela forma (Pendências);
+  - 12 saíram: as 8 cópias da decisão 3 e 4 cópias que a correção revelou (ácido nalidíxico, carmelose, hialuronato de
+    sódio 1 % e guaco). Pela mesma decisão 3, saiu o diclofenaco 75 mg/ml, que não era recusado: 13 linhas ao todo;
   - 9 não se confirmaram no CATMAT e continuam recusadas (a lista está nas Pendências).
 
   A tabela de cada linha, antes e depois, está no ADR 0014, e `tests/catalogo.test.js` confere as linhas tiradas, as
@@ -306,6 +298,19 @@ Em 06/12/2026, depois, a pedido do Prescritor:
 - Conferido na demonstração, pelo navegador do app, sem erro no console: a busca separa a ceftriaxona IM da EV; na IM, a
   Unidade de dose vem só com "frasco-ampola" e a Via só com "Intramuscular", as duas já escolhidas; o item sai no
   Receituário de antimicrobiano.
+
+Em 06/12/2026, por fim, a pedido do Prescritor:
+
+- **A Task 4 do plano, a revisão e o fechamento:** a revisão de código desde `29437c5`, com o ADR 0014 e o plano como
+  spec, olhou em separado os padrões do repositório e a spec, e não achou requisito faltando, escopo a mais nem
+  implementação errada. Por script, ela conferiu que os testes passam em cada um dos 7 commits, que o catálogo mudou só
+  nas 52 linhas da tabela do ADR 0014, na ordem de antes, e que nenhuma Receita antiga muda fora das exceções do ADR. No
+  navegador, conferiu o sulfato ferroso e a ceftriaxona IM, sem erro no console.
+- **O que a revisão corrigiu**, só em documentos: o termo "Unidade de fornecimento" numa linha do ADR 0014 e, neste
+  arquivo, a conta das linhas tiradas e o número de Produtos com a forma fora da tabela de Unidades de dose. A budesonida
+  nasal em dobro e a folitropina foram para as Pendências. Ficaram como estão os julgamentos sobre o código, como a conta
+  do `modo` repetida em `unidadesQueServem` e em `montarReceita`, que o teste "a lista é a das Unidades de dose que a
+  Montagem aceita" mantém iguais.
 
 Conferido no iSaúde:
 
@@ -323,6 +328,9 @@ Conferido no iSaúde:
 
 A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, nunca valores do paciente.
 
+- **A ceftriaxona IM pelo Favorito:** depois da publicação das linhas recusadas do catálogo, conferir que a busca separa
+  a ceftriaxona IM da EV, que a IM vem com "frasco-ampola" e "Intramuscular" já escolhidos e que ela sai no Receituário
+  de antimicrobiano.
 - **O alerta sem data de nascimento:** só aparece com um paciente sem data, pelo Favorito (todos os pacientes fictícios
   da demonstração têm a data). Conferir que ele sai na linha dele, entre o título e a busca.
 - **A renovação em Consultar** (`/saude/prescription_renewals/{n}`): o Favorito a aceita, mas ainda não foi conferida
@@ -332,8 +340,6 @@ A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, n
 
 A fazer no código e nos documentos:
 
-- **A Task 4 do plano das linhas recusadas:** a revisão desde `29437c5`, com o ADR 0014 e o plano como spec, e o
-  fechamento. O push só com o pedido do Prescritor.
 - **As linhas que o CATMAT não confirmou** (Task 1, em 06/12/2026): continuam recusadas pela Unidade de fornecimento, e o
   porquê de cada uma está no ADR 0014. São a albumina humana 20 % (BR0268377), a anfotericina B 100 mg (BR0276823), o
   ioversol 320 e 350 (BR0340320 e BR0340319), o propionato de fluticasona 250 mcg (BR0392762), o guaco 117,6 mg/ml
@@ -343,11 +349,14 @@ A fazer no código e nos documentos:
   BR0368779-1 e BR0368779-2 sai como xarope a 117,6 mg/ml, e o item do CATMAT é "EXTRATO FLUIDO", sem concentração; a
   budesonida BR0266701, -1, -3 e -4 sai como suspensão ou solução nasal, e o item é "AEROSSOL NASAL". Ver
   `docs/pesquisa/catmat-das-linhas-recusadas.md`. A BR0266701-2, corrigida na Task 1, já é "Aerossol nasal" de 200
-  doses: se a BR0266701 for corrigida, uma das duas vira cópia.
+  doses, e a busca mostra duas budesonidas nasais de 50 mcg/dose em frasco de 200 doses: se a BR0266701 for corrigida,
+  uma das duas vira cópia.
 - **A nebulização e outras formas fora da tabela de Unidades de dose:** o fenoterol e o ipratrópio da rede não saem,
-  porque "Solução para nebulização" e "Solução para inalação" não estão na tabela de Unidades de dose (94 Produtos ao
-  todo, nenhum injetável). A metilcelulose BR0273694 e BR0273694-1, corrigida na Task 1, tem a forma do CATMAT,
-  "Solução intra-ocular", que também não está nela.
+  porque "Solução para nebulização" e "Solução para inalação" não estão na tabela de Unidades de dose. São 96 Produtos
+  ao todo, e só esses dois são da rede. Entre eles estão a metilcelulose BR0273694 e BR0273694-1, corrigida na Task 1,
+  com a forma do CATMAT, "Solução intra-ocular", e dois injetáveis em "Pó + diluente": a somatropina 8 UI (BR0318988) e
+  a folitropina alfa (BR0284842), que ainda tem "seringa preenchida" na Unidade de fornecimento. Se essa forma entrar na
+  tabela, a Unidade de fornecimento da folitropina precisa antes ser corrigida, como no ADR 0014.
 - **As gotas fora da lista curada** (achado na Task 3, em 06/12/2026): 310 líquidos orais não têm as gotas por ml e só
   se receitam em ml, que a lista não escolhe sozinha. Entre eles há Produtos que se receitam em gotas, como o sulfato
   ferroso 125 mg/ml da rede (BR0292345). Pôr as gotas por ml num deles muda `dados/catalogo.js`, que não se edita à mão

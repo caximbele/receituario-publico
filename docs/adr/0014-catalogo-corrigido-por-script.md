@@ -109,7 +109,7 @@ Não se confirmaram, e continuam recusadas:
 | BR0268377 | Albumina humana 20 % | O PDM não tem frasco-ampola (tem frasco e bolsa de 50 ml), e não há compras. |
 | BR0276823 | Anfotericina B 100 mg | O PDM não tem frasco-ampola de 20 ml (tem FRASCO-AMPOLA, sem capacidade, e FRASCO 20 ML), e não há compras. |
 | BR0340320, BR0340319 | Ioversol 320 e 350 mg de iodo/ml | O item diz seringa de 125 ml, que o PDM não tem, e não há compras. |
-| BR0392762 | Propionato de fluticasona 250 mcg | O PDM não tem frasco, e a unidade de doses dele é "EMBALAGEM", que a Receita não escreve. |
+| BR0392762 | Propionato de fluticasona 250 mcg | O PDM não tem frasco, e a Unidade de fornecimento dele em doses é "EMBALAGEM", que a Receita não escreve. |
 | BR0368779 | Guaco | O item é "EXTRATO FLUIDO", sem concentração. |
 | BR0272568-1 | Retinol + colecalciferol | O CATMAT diz gotas, e a linha, ampola. |
 | BR0339979 | Somatropina 5 mg | O PDM não tem seringa, e o "sistema aplicador c/ 1,5 ml" do item pode ser o frasco ou o tubete de 1,5 ml. |
