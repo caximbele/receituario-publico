@@ -2,7 +2,7 @@
 // montarReceita. A página nunca adivinha: a linha só volta se o item, montado de novo com a emissão nova, der a mesma
 // Frase sob o mesmo Tipo de receita do título. O início não volta, porque não está na Frase.
 import {
-  montarReceita, viaNaFrase, unidadesDeDose, UNIDADES_DE_DOSE_DO_TEXTO_LIVRE, UNIDADES_DE_FORNECIMENTO_DO_TEXTO_LIVRE,
+  montarReceita, porViaDe, unidadesDeDose, UNIDADES_DE_DOSE_DO_TEXTO_LIVRE, UNIDADES_DE_FORNECIMENTO_DO_TEXTO_LIVRE,
   CONDICOES_SE_NECESSARIO, NOMES_DOS_TIPOS_DE_RECEITA,
 } from './montagem.js';
 import { nomeDoProduto, VIAS_DE_ADMINISTRACAO } from './produto.js';
@@ -21,12 +21,14 @@ const RESTO = new RegExp(`^${VERBOS} (.+?)\\. Quantidade: (\\d[\\d.]*)(?: \\([^)
 const NOME_DO_TEXTO_LIVRE = new RegExp(`^(.+?)\\. (?=${VERBOS} )`);
 // "01", "0,5", "1.000", "1 1/2 (um e meio)" e "1/4 (um quarto de)", seguidos da palavra da Unidade de dose.
 const DOSE = '(\\d[\\d.]*(?:,\\d+)?(?: [13]/[24])?|[13]/[24])(?: \\([^)]*\\))? (\\S+)';
-const DO_ITEM_COMUM = new RegExp(`^${DOSE} por via (.+?), (.+)$`);
-const DA_ETAPA = new RegExp(`^${DOSE}(?: por via (.+?))?, (.+), por (\\d+) (\\S+)$`);
-const DO_TURNO = new RegExp(`^${DOSE}(?: por via (.+?))? (pela manhã|à tarde|à noite)$`);
+// A Via, como a Montagem a escreve: "por via oral", ou o uso da Via que não é adjetivo ("por outra via", "em irrigação").
+const CODIGO_DA_VIA = new Map(VIAS_DE_ADMINISTRACAO.map((_, codigo) => [porViaDe(codigo), codigo]));
+const POR_VIA = `(por via .+?|${[...CODIGO_DA_VIA.keys()].filter((via) => !via.startsWith('por via ')).join('|')})`;
+const DO_ITEM_COMUM = new RegExp(`^${DOSE} ${POR_VIA}, (.+)$`);
+const DA_ETAPA = new RegExp(`^${DOSE}(?: ${POR_VIA})?, (.+), por (\\d+) (\\S+)$`);
+const DO_TURNO = new RegExp(`^${DOSE}(?: ${POR_VIA})? (pela manhã|à tarde|à noite)$`);
 const TURNOS = { 'pela manhã': 'manha', 'à tarde': 'tarde', 'à noite': 'noite' };
 const UNIDADES_DA_DURACAO = { dia: 'dia', dias: 'dia', semana: 'semana', semanas: 'semana', mês: 'mes', meses: 'mes' };
-const CODIGO_DA_VIA = new Map(VIAS_DE_ADMINISTRACAO.map((_, codigo) => [viaNaFrase(codigo), codigo]));
 const SINTOMA = new Map(Object.entries(CONDICOES_SE_NECESSARIO).map(([sintoma, texto]) => [texto, sintoma]));
 
 // O trecho da Posologia entre a Via de administração e a duração, como a Montagem o escreve.

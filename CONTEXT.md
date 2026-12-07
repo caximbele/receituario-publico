@@ -24,6 +24,12 @@ A unidade em que o Prescritor escreve a Dose do Item, como comprimido, ml, gota,
 Produto tem as suas.
 _Avoid_: unidade, sozinha
 
+**Via principal**:
+A Via de administração que a bula registrada na ANVISA dá como única ou principal para o Produto, entre as que o catálogo
+permite. A página já a deixa escolhida, e o Prescritor pode trocá-la. A água destilada não tem: a via é a do remédio que
+ela dilui.
+_Avoid_: via padrão
+
 **Tipo de receituário**:
 A classe da Receita que o Item exige: simples, de antimicrobiano, de agonista de GLP-1 ou de Controle Especial.
 _Avoid_: Tipo de Receita do iSaúde (A, B, Especial, Simples), que é outra classificação

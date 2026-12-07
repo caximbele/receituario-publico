@@ -373,8 +373,10 @@ const deInsulina = (nome) => semAcento(nome).includes('insulina');
 
 // A Unidade de dose que a lista da tela não escolhe sozinha, mesmo única: o ml do líquido oral fora da lista curada de
 // gotas (decisão do Prescritor de 06/12/2026) e o da insulina (decisão de 07/12/2026), porque a Dose pensada em gotas ou
-// em UI sairia em ml.
-export const unidadeEmBranco = (produto) => foraDaListaDeGotas(produto) || deInsulina(produto.principioAtivo);
+// em UI sairia em ml. Pela mesma decisão, o ml da "Solução" de Via principal oral, que pode ser gota, como a dipirona
+// com escopolamina em gotas (revisão de código de 07/12/2026).
+export const unidadeEmBranco = (produto, viasPrincipais) => foraDaListaDeGotas(produto) || deInsulina(produto.principioAtivo)
+  || (semAcento(produto.forma) === 'solucao' && viaPrincipal(produto, viasPrincipais) === 0);
 
 // A Quantidade a dispensar sugerida, contada na palavra `fornecimento`, e os passos da conta depois da Quantidade
 // total: " = 24 ml → 2 frascos de 20 ml". A unidade-base só aparece quando muda a palavra; a seta, quando muda a
@@ -480,18 +482,60 @@ function outraApresentacao(produto, unidade, total, dias, catalogo) {
 export const TODAS_AS_VIAS = VIAS_DE_ADMINISTRACAO.map((_, codigo) => codigo);
 export const viasPermitidas = (produto) => produto.viasAdministracao ?? TODAS_AS_VIAS;
 
-// O verbo da Via de administração, com duas exceções pela Unidade de dose: "aplicação" sempre pede "Aplicar", como na
-// pomada oftálmica e no creme vaginal, e a gota na nasal pede "Pingar".
+// A Via principal, que a tela já deixa escolhida (pedido do Prescritor de 07/12/2026, ADR 0015): a da bula registrada
+// na ANVISA. Vale a do Produto em `viasPrincipais` (dados/vias-principais.js), onde a forma não basta, como nos
+// injetáveis; senão, a da 1ª regra da forma que casa, pelo Vocabulário Controlado da ANVISA (2011). O null da tabela
+// deixa o Produto sem Via principal, como a água destilada, cuja via é a do remédio que ela dilui. Fora das Vias
+// permitidas, só a única permitida; sem nenhuma, a lista fica em "Escolha". As fontes estão em
+// docs/pesquisa/via-principal-pela-bula.md.
+const VIA_DA_FORMA = [
+  // O injetável vai pela veia, salvo o que vem do Produto: o intramuscular, o subcutâneo e os outros.
+  { forma: /inj|^amp\b|^carpule\b|intra-ocular|intravitreo/, via: 17 },
+  { forma: /otologica|oto-oftalmica/, via: 21 },
+  { forma: /oftalmic|^(sol|susp) oft\b/, via: 20 },
+  { forma: /vaginal|^ovulo\b/, via: 27 },
+  { forma: /nasal/, via: 19 },
+  { forma: /sublingual/, via: 24 },
+  { forma: /retal|^(supositorio|enema)\b/, via: 22 },
+  { forma: /transdermico|percutaneo/, via: 25 },
+  { forma: /intrauterino/, via: 16 },
+  { forma: /^xampu\b/, via: 5 },
+  { forma: /^orabase\b/, via: 4 },
+  // A bombinha e o pó para inalar vão só pela boca; a nebulização, pela máscara, vai pelo nariz e pela boca.
+  { forma: /^po para inalacao oral|^aerossol (oral|bucal)\b/, via: 10 },
+  { forma: /nebulizacao|aerossolterapia|^liquido inalante|^solucao para inalacao/, via: 8 },
+  { forma: /^(comp(rimido)?|cap(sula)?|dragea|tablete|granulado|pastilha|goma de mascar|elixir|xarope|xpe)\b/, via: 0 },
+  { forma: /^(solucao|sol|suspensao|susp|emulsao) oral\b|^po para (suspensao|solucao|dispersao oral)$/, via: 0 },
+  { forma: /^(creme|pomada|gel|pasta|locao|sabonete|esmalte|bastao)\b|topic|dermatologica/, via: 6 },
+];
+export function viaPrincipal(produto, viasPrincipais) {
+  const forma = semAcento(produto.forma);
+  const via = Object.hasOwn(viasPrincipais, produto.codigo) ? viasPrincipais[produto.codigo]
+    : VIA_DA_FORMA.find((r) => r.forma.test(forma))?.via;
+  const permitidas = viasPermitidas(produto);
+  return permitidas.includes(via) ? via : permitidas.length === 1 ? permitidas[0] : null;
+}
+
+// O verbo da Via de administração, com três exceções pela Unidade de dose: "aplicação" sempre pede "Aplicar", como na
+// pomada oftálmica e no creme vaginal; a gota na nasal pede "Pingar"; e só a gota se pinga: a seringa do intravítreo,
+// na oftálmica, pede "Aplicar" (revisão de código de 07/12/2026).
 const NASAL = 19;
 function verbo(via, unidade) {
   if (unidade === 'aplicação') return 'Aplicar';
   if (via === NASAL && unidade === 'gota') return 'Pingar';
-  return VIAS_DE_ADMINISTRACAO[via].verbo;
+  const daVia = VIAS_DE_ADMINISTRACAO[via].verbo;
+  return daVia === 'Pingar' && unidade !== 'gota' ? 'Aplicar' : daVia;
 }
 
 // A Via de administração depois de "por via": "Inalatória por via oral" (código 10) vira "inalatória oral", para a
 // frase não dizer "por via" duas vezes.
-export const viaNaFrase = (codigo) => VIAS_DE_ADMINISTRACAO[codigo].nome.toLowerCase().replace(' por via ', ' ');
+const viaNaFrase = (codigo) => VIAS_DE_ADMINISTRACAO[codigo].nome.toLowerCase().replace(' por via ', ' ');
+// A Via na Frase: "por via oral". A Via cujo uso não é adjetivo vai como o uso: "por outra via" e "em irrigação", e não
+// "por via outros" (revisão de código de 07/12/2026). A Renovação lê de volta as duas formas.
+export const porViaDe = (codigo) => {
+  const { uso } = VIAS_DE_ADMINISTRACAO[codigo];
+  return /^(por|em) /.test(uso) ? uso : `por via ${viaNaFrase(codigo)}`;
+};
 
 // Meio da conta quando as Tomadas não saem de "vezes × dias": "5 vezes (a cada 36 horas em 7 dias)".
 const tomadasEm = (tomadas, regra, dias) => `${contagem(tomadas, 'vez')} (${regra} em ${contagem(dias, 'dia')})`;
@@ -1035,7 +1079,7 @@ function montarItem(item, { catalogo, emissao, configuracao }) {
     produto: produto ?? { fornecimento: fornecimentoDoItem },
     unidade,
     modo,
-    porVia: `por via ${viaNaFrase(viaAdministracao)}`,
+    porVia: porViaDe(viaAdministracao),
   };
   const calculo = porEtapa ? calcularEtapas(etapas, inicio, contexto)
     : calcularPosologia({ regras, posologia, dose: doseDoItem?.valor, turnos, usoContinuo, periodo, duracao, inicio, digitada }, contexto);
