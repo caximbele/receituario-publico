@@ -20,7 +20,13 @@ Prescritor aceitou que os 5 Produtos em seringa sem conteúdo saiam só em serin
 
 Em 06/12/2026, a Task 3, a lista só com as Unidades de dose que servem, foi feita, revisada e corrigida. O Prescritor
 decidiu que o ml do líquido oral fora da lista curada de gotas, como o sulfato ferroso 125 mg/ml da rede, não vem já
-escolhido (a decisão 8 do plano). A próxima é a Task 1, a correção das linhas recusadas do catálogo.
+escolhido (a decisão 8 do plano).
+
+Ainda em 06/12/2026, a Task 1, a correção das linhas recusadas do catálogo, foi feita: 39 linhas corrigidas, entre elas
+as 6 ceftriaxonas e as 4 seringas de paliperidona, 13 tiradas e 9 não confirmadas (ADR 0014). O Prescritor decidiu que as
+apresentações do mesmo item do CATMAT ficam (a decisão 4 do plano, emendada). A próxima é a Task 4: a revisão desde
+`29437c5` e o fechamento; o push, só com o pedido do Prescritor. Depois do push, a ceftriaxona IM se confere pelo Favorito,
+no iSaúde.
 
 ## A proposta
 
@@ -84,7 +90,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `impresso.js` | O impresso: Vias e folhas. |
 | `favorito.js` | O Favorito, que roda dentro do iSaúde. Não pode ter `import`: a página "Criar o favorito" o transforma em link pelo `toString()`. |
 | `favorito.html`, `criar-favorito.js` | A página "Criar o favorito": o Prescritor preenche os seus dados e os das unidades, e arrasta o link. |
-| `dados/catalogo.js` | O catálogo do CATMAT. É dado fixo e não se edita à mão: o gerador ficou no "prescritor" (ADR 0009). |
+| `dados/catalogo.js` | O catálogo do CATMAT. É dado fixo e não se edita à mão: o gerador ficou no "prescritor" (ADR 0009). As linhas recusadas foram corrigidas uma vez por script, conferidas no CATMAT (ADR 0014). |
 | `dados/padroes.js` | Os 71 Padrões, em 10 Grupos, conferidos por `tests/padroes.test.js`. |
 | `dados/configuracao.js`, `dados/demonstracao.js` | A configuração (a validade da Receita simples de uso contínuo) e os pacientes, o Prescritor e a unidade da demonstração. |
 | `docs/padroes-para-conferir.md` | Os Padrões aprovados, com a Frase de cada um, as notas da revisão e as fontes. |
@@ -92,7 +98,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `docs/pesquisa/catmat-das-linhas-recusadas.md` | Cada linha que a Montagem recusa pela Unidade de fornecimento, conferida no CATMAT, com a fonte. |
 | `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado, menos a conferência na UPA (os passos não foram marcados). |
 | `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), em execução: uma Task por sessão, com os passos feitos marcados. |
-| `tests/` | Os testes do motor, da lista de Unidades de dose, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
+| `tests/` | Os testes do motor, do catálogo, da lista de Unidades de dose, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
 | `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0014). |
 | `docs/estado-do-projeto.md` | Este arquivo. |
 | `.claude/launch.json` | O servidor local na porta 8123. Fica fora do git (`.git/info/exclude`). |
@@ -128,7 +134,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **Rodar:** o servidor "receituario" do `.claude/launch.json`, em `http://localhost:8123/`. Os módulos ES não carregam
   em `file://`. O `.claude/` fica só neste computador (`.git/info/exclude`); num clone novo, qualquer servidor HTTP
   estático na porta 8123 serve, de preferência sem cache.
-- **Testar:** `node --test tests/` (Node 26). Em 06/12/2026 eram 118 testes, todos passando.
+- **Testar:** `node --test tests/` (Node 26). Em 06/12/2026 eram 125 testes, todos passando.
 - **O Favorito:** a regra fica em `favorito.js`; os testes simulam os globais do navegador em `tests/favorito.test.js`.
   No iSaúde, ele se confere rodando o mesmo código pelo console da página, com `alert` interceptado e `window.open`
   trocado por uma função que devolve `null`: o código para nas conferências de tela, nome e unidade, sem abrir a
@@ -279,6 +285,28 @@ Em 06/12/2026, a pedido do Prescritor:
   enoxaparina, o sulfato ferroso (o Enter pede a Unidade de dose, e o item gravado em ml volta assim em "editar"), a
   dipirona em gotas, o colírio, o fenoterol, o texto livre, o Padrão da dipirona e o teclado.
 
+Em 06/12/2026, depois, a pedido do Prescritor:
+
+- **A Task 1 do plano, as linhas recusadas do catálogo:** um script descartável, fora do repositório, corrigiu uma vez
+  `dados/catalogo.js` pelo CATMAT (ADR 0014). Das 60 linhas que a Montagem recusava pela Unidade de fornecimento:
+  - 39 foram corrigidas por inteiro (nome, concentração, forma e Unidade de fornecimento). Entre elas, a ceftriaxona IM
+    e a EV, cada uma só na sua via e com a via na forma ("pó para solução injetável im" e "… ev"); as 4 seringas de
+    paliperidona, agora "Palmitato de paliperidona"; a hidroxocobalamina 2,5 mg/ml em ampola de 2 ml;
+  - 13 saíram: as 9 cópias e o diclofenaco 75 mg/ml da decisão 3, e 4 cópias que a correção revelou (ácido nalidíxico,
+    carmelose, hialuronato de sódio 1 % e guaco);
+  - 9 não se confirmaram no CATMAT e continuam recusadas (a lista está nas Pendências).
+
+  A tabela de cada linha, antes e depois, está no ADR 0014, e `tests/catalogo.test.js` confere as linhas tiradas, as
+  não confirmadas, a ceftriaxona em cada via (com a volta pela Renovação) e a hidroxocobalamina. Nenhuma outra linha do
+  catálogo mudou, e nenhuma Receita antiga muda, salvo a do diclofenaco 75 mg/ml, já decidida.
+- **A Unidade de fornecimento das apresentações do mesmo item:** a regra do plano, "a mais usada nas compras do item",
+  juntaria as 4 seringas de paliperidona (0,5, 0,75, 1 e 1,5 ml) na de 1 ml. O Prescritor decidiu que fica a da linha
+  quando as compras do item a usam, e o teste `paliperidona nas 4 seringas` confere a decisão. Por ela, a budesonida em
+  aerossol ficou em 200 doses e a insulina asparte BR0383688-1 em seringa de 3 ml.
+- Conferido na demonstração, pelo navegador do app, sem erro no console: a busca separa a ceftriaxona IM da EV; na IM, a
+  Unidade de dose vem só com "frasco-ampola" e a Via só com "Intramuscular", as duas já escolhidas; o item sai no
+  Receituário de antimicrobiano.
+
 Conferido no iSaúde:
 
 - Em 27/11/2026, o Prescritor confirmou que o Favorito publicado funciona na SOAP e na Renovação de receita (nova e em
@@ -304,29 +332,22 @@ A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, n
 
 A fazer no código e nos documentos:
 
-- **As ampolas que a página recusa** (avaliado em 04/12/2026, passando cada injetável do catálogo pela Montagem, por via
-  intramuscular). 60 Produtos dão "Este Produto ainda não pode ser receitado: a frase não sabe escrever a Unidade de
-  fornecimento": o `fornecimento.tipo` veio do CATMAT com sobras ("frasco-ampola im", "frasco-ampola iv", "ampola 2",
-  "seringa preenchida"). São 38 injetáveis, nenhum na rede. Os de uso na USF e na UAI:
-  - a ceftriaxona: nenhuma das 6 apresentações (250 mg, 500 mg e 1 g, IM e IV) sai;
-  - a paliperidona: nenhuma das 5 seringas sai;
-  - a metoclopramida em "ampola 2": é uma cópia malformada da ampola de 2 ml, que sai;
-  - a hidroxocobalamina 5.000 mcg em "ampola 2": é a única dessa dose (a de 15.000 mcg e as de 1 mg/ml saem).
-
-  As outras ampolas IM comuns saem e voltam pela Renovação: dipirona, diclofenaco, cetoprofeno, prometazina,
-  escopolamina, ondansetrona, dexametasona, betametasona, cianocobalamina, tramadol, benzatina (em frasco-ampola),
-  medroxiprogesterona, noretisterona + estradiol e decanoato de haloperidol. A seringa como Unidade de dose (Task 2) e
-  a lista só com as Unidades de dose que servem (Task 3) já foram feitas. A correção das 60 linhas (Task 1) está no ADR
-  0014 e no plano de 04/12/2026, em "Onde paramos".
-- **O diclofenaco sódico 75 mg/ml** (BR0271004), em ampola de 3 ml: a página o receita, mas a ampola usual é de 75 mg em
-  3 ml (25 mg/ml). O próprio CATMAT grava "75MG/ML", num item inativo. Em 04/12/2026, o Prescritor decidiu que ele sai
-  do catálogo, na Task 1 do plano das linhas recusadas (ADR 0014).
+- **A Task 4 do plano das linhas recusadas:** a revisão desde `29437c5`, com o ADR 0014 e o plano como spec, e o
+  fechamento. O push só com o pedido do Prescritor.
+- **As linhas que o CATMAT não confirmou** (Task 1, em 06/12/2026): continuam recusadas pela Unidade de fornecimento, e o
+  porquê de cada uma está no ADR 0014. São a albumina humana 20 % (BR0268377), a anfotericina B 100 mg (BR0276823), o
+  ioversol 320 e 350 (BR0340320 e BR0340319), o propionato de fluticasona 250 mcg (BR0392762), o guaco 117,6 mg/ml
+  (BR0368779), o retinol + colecalciferol (BR0272568-1), a somatropina 5 mg (BR0339979) e a triptorrelina 11,25 mg
+  (BR0342680). Nenhuma é da rede.
 - **Linhas que saem, mas contradizem o CATMAT** (achadas na pesquisa de 04/12/2026, fora do plano): o guaco
   BR0368779-1 e BR0368779-2 sai como xarope a 117,6 mg/ml, e o item do CATMAT é "EXTRATO FLUIDO", sem concentração; a
   budesonida BR0266701, -1, -3 e -4 sai como suspensão ou solução nasal, e o item é "AEROSSOL NASAL". Ver
-  `docs/pesquisa/catmat-das-linhas-recusadas.md`.
-- **A nebulização:** o fenoterol e o ipratrópio da rede não saem, porque "Solução para nebulização" e "Solução para
-  inalação" não estão na tabela de Unidades de dose (94 Produtos ao todo, nenhum injetável).
+  `docs/pesquisa/catmat-das-linhas-recusadas.md`. A BR0266701-2, corrigida na Task 1, já é "Aerossol nasal" de 200
+  doses: se a BR0266701 for corrigida, uma das duas vira cópia.
+- **A nebulização e outras formas fora da tabela de Unidades de dose:** o fenoterol e o ipratrópio da rede não saem,
+  porque "Solução para nebulização" e "Solução para inalação" não estão na tabela de Unidades de dose (94 Produtos ao
+  todo, nenhum injetável). A metilcelulose BR0273694 e BR0273694-1, corrigida na Task 1, tem a forma do CATMAT,
+  "Solução intra-ocular", que também não está nela.
 - **As gotas fora da lista curada** (achado na Task 3, em 06/12/2026): 310 líquidos orais não têm as gotas por ml e só
   se receitam em ml, que a lista não escolhe sozinha. Entre eles há Produtos que se receitam em gotas, como o sulfato
   ferroso 125 mg/ml da rede (BR0292345). Pôr as gotas por ml num deles muda `dados/catalogo.js`, que não se edita à mão
