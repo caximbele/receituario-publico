@@ -26,8 +26,8 @@ _Avoid_: unidade, sozinha
 
 **Via principal**:
 A Via de administração que a bula registrada na ANVISA dá como única ou principal para o Produto, entre as que o catálogo
-permite. A página já a deixa escolhida, e o Prescritor pode trocá-la. A água destilada não tem: a via é a do remédio que
-ela dilui.
+permite. A página já a deixa escolhida, e o Prescritor pode trocá-la. A água destilada, cuja via é a do remédio que ela
+dilui, e o soro fisiológico em frasco, de usos variados, não têm.
 _Avoid_: via padrão
 
 **Tipo de receituário**:

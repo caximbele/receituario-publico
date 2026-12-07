@@ -25,11 +25,13 @@ tem as linhas recusadas corrigidas e as correções das revisões, e o Favorito 
 `favorito.js` não mudou.
 
 Depois, ainda em 07/12/2026, o Prescritor pediu uma pesquisa nas bulas para a Via de administração já vir escolhida em
-cada medicamento. A Via principal (ADR 0015) está feita, testada e conferida na demonstração, passou por uma revisão de
-acessibilidade e por uma revisão de código no nível máximo, cujos achados de código foram corrigidos, mas ainda está sem
-commit e sem publicar. Esperam uma decisão dele os casos ambíguos da pesquisa, as vias que a revisão separou para ele e
-os erros de cadastro que a pesquisa achou no catálogo (Pendências). Também esperam uma decisão dele o propósito do Nome e do Cargo em "Criar o favorito", a exenatida e a
-somatropina 12 UI, e falta ele conferir a ceftriaxona IM pelo Favorito no iSaúde (Pendências).
+cada medicamento. A Via principal (ADR 0015) está feita, testada e conferida na demonstração, e passou por uma revisão
+de acessibilidade e por uma revisão de código no nível máximo, cujos achados de código foram corrigidos. Em seguida, o
+Prescritor decidiu as vias que a pesquisa e a revisão deixaram para ele (O que foi feito). Nada disso está publicado: o
+próximo passo é dele, publicar e decidir se as notas e o relatório da pesquisa entram no repositório (Pendências).
+Também esperam uma decisão dele os erros de cadastro que a pesquisa achou no catálogo, o propósito do Nome e do Cargo
+em "Criar o favorito", a exenatida e a somatropina 12 UI, e falta ele conferir a ceftriaxona IM pelo Favorito no iSaúde
+(Pendências).
 
 ## A proposta
 
@@ -69,7 +71,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   revisões; conferido na demonstração, e no iSaúde ainda a conferir): receitar as linhas que a página recusava pela
   Unidade de fornecimento, como a ceftriaxona IM e a EV, com a seringa como Unidade de dose dos injetáveis e a lista de
   Unidades de dose só com as que servem ao Produto.
-- **A Via principal** (07/12/2026, ADR 0015; sem commit e sem publicar): escolhido o Produto, a Via de administração
+- **A Via principal** (07/12/2026, ADR 0015; sem publicar): escolhido o Produto, a Via de administração
   já vem com a que a bula registrada na ANVISA dá como única ou principal, e o Prescritor a confere.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
   pediatria continua no Novo item, com a dose digitada pelo Prescritor, como sempre.
@@ -101,7 +103,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `favorito.html`, `criar-favorito.js` | A página "Criar o favorito": o Prescritor preenche os seus dados e os das unidades, e arrasta o link. |
 | `dados/catalogo.js` | O catálogo do CATMAT. É dado fixo e não se edita à mão: o gerador ficou no "prescritor" (ADR 0009). As linhas recusadas foram corrigidas uma vez por script, conferidas no CATMAT (ADR 0014). |
 | `dados/padroes.js` | Os 71 Padrões, em 10 Grupos, conferidos por `tests/padroes.test.js`. |
-| `dados/vias-principais.js` | A Via principal dos 539 Produtos em que a regra da forma não basta, e os 11 de água destilada, sem Via principal (null). Gravada uma vez por script a partir da pesquisa nas bulas (ADR 0015) e conferida por `tests/via-principal.test.js`; para voltar à via da forma, apaga-se a linha. |
+| `dados/vias-principais.js` | A Via principal dos 523 Produtos em que a regra da forma não basta, e os 16 sem Via principal (null): a água destilada e o soro fisiológico em frasco. Gravada uma vez por script a partir da pesquisa nas bulas (ADR 0015) e conferida por `tests/via-principal.test.js`; para voltar à via da forma, apaga-se a linha. |
 | `dados/configuracao.js`, `dados/demonstracao.js` | A configuração (a validade da Receita simples de uso contínuo) e os pacientes, o Prescritor e a unidade da demonstração. |
 | `docs/padroes-para-conferir.md` | Os Padrões aprovados, com a Frase de cada um, as notas da revisão e as fontes. |
 | `docs/pesquisa/tela-da-upa.md` | O DOM da tela da UPA, o cadastro do paciente, a unidade logada e o que foi conferido. |
@@ -155,7 +157,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 - **Rodar:** o servidor "receituario" do `.claude/launch.json`, em `http://localhost:8123/`. Os módulos ES não carregam
   em `file://`. O `.claude/` fica só neste computador (`.git/info/exclude`); num clone novo, qualquer servidor HTTP
   estático na porta 8123 serve, de preferência sem cache.
-- **Testar:** `node --test tests/` (Node 26). Em 07/12/2026 eram 161 testes, todos passando.
+- **Testar:** `node --test tests/` (Node 26). Em 07/12/2026 eram 163 testes, todos passando.
 - **O Favorito:** a regra fica em `favorito.js`; os testes simulam os globais do navegador em `tests/favorito.test.js`.
   No iSaúde, ele se confere rodando o mesmo código pelo console da página, com `alert` interceptado e `window.open`
   trocado por uma função que devolve `null`: o código para nas conferências de tela, nome e unidade, sem abrir a
@@ -478,6 +480,19 @@ Em 07/12/2026, depois da publicação, a pedido do Prescritor:
   Os achados de vias que pedem a decisão do Prescritor foram para as Pendências. Ficaram como estão o risco do cache
   depois da publicação (o tela.js novo com o `src/montagem.js` velho, que já existia: recarregar com Ctrl+F5) e o
   commit, que precisa levar os 4 arquivos novos (`dados/vias-principais.js`, o teste, o ADR e a pesquisa).
+- **As decisões do Prescritor sobre as vias**, em três rodadas de perguntas:
+  - mudaram: os antibióticos injetáveis de várias doses por dia (cefazolina, cefotaxima, ceftazidima, cefuroxima,
+    aztreonam, cefepima, clindamicina e tobramicina) passaram à veia, e o soro fisiológico 0,9 % em frasco ficou sem Via
+    principal (null na tabela); o Padrão da lavagem nasal continua nasal;
+  - ficaram como a pesquisa propôs: a progesterona em cápsula (200 mg vaginal, 100 mg oral); as bombinhas na inalatória
+    oral, e o salbutamol na inalatória; os injetáveis da UPA intramusculares (dexametasona, betametasona, hidrocortisona
+    100 mg, metilprednisolona 125 mg, dipirona, escopolamina + dipirona, metoclopramida, ondansetrona, tenoxicam,
+    tramadol e cetorolaco); a lidocaína em ampola subcutânea; os cremes que só a bisnaga separa, na vaginal; os Produtos
+    de forma errada e os de descrição incoerente, com a via proposta; o Garasone otológico; o policresuleno vaginal; a
+    fitomenadiona e a leuprorrelina 7,5 mg intramusculares.
+
+  Conferido na demonstração, sem erro no console: a cefazolina vem "Intravenosa"; o soro em frasco, em "Escolha"; o
+  Padrão do soro, "Nasal".
 
 Conferido no iSaúde:
 
@@ -507,29 +522,10 @@ A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, n
 
 A fazer no código e nos documentos:
 
-- **Os casos ambíguos da Via principal** (ADR 0015): onde a bula dá mais de uma via, a pesquisa escolheu a mais usada
-  numa Receita de alta, e o Prescritor pode trocá-la em `dados/vias-principais.js`: para voltar à via da forma, apaga-se
-  a linha, e `null` deixa o Produto em "Escolha". Os que mais pedem a decisão dele:
-  - a progesterona em cápsula (200 mg vaginal, 100 mg oral);
-  - as bombinhas na inalatória oral da bula, e o salbutamol na inalatória, a única que o catálogo deixa;
-  - a hidrocortisona 100 mg e a metilprednisolona 125 mg intramusculares, que na UPA vão pela veia; a morfina 10 mg/ml
-    intramuscular; a dexametasona, a dipirona, a metoclopramida, a ondansetrona e o tramadol injetáveis intramusculares;
-    a furosemida intravenosa; o glucagon e a metadona subcutâneos;
-  - a fitomenadiona e a leuprorrelina 7,5 mg, que dependem da marca comprada.
-
-  A lista inteira, com o porquê, está na pesquisa. A revisão de código de 07/12/2026 separou também:
-  - os antibióticos de 8/8 horas e de várias doses por dia, que ficaram intramusculares e que o relatório deixa para ele
-    (cefazolina, cefotaxima, ceftazidima, cefuroxima, aztreonam, cefepima, clindamicina e tobramicina);
-  - a lidocaína 1 % e 2 % em ampola, que ficou subcutânea (infiltração), mas que, como diluente da ceftriaxona
-    intramuscular, sai "por via subcutânea" numa Receita separada: 14, ou um Padrão próprio, como o relatório sugere;
-  - os cremes que só a bisnaga separa, que vêm "Vaginal" na bisnaga da versão vaginal (clotrimazol 35 g, miconazol 2 %
-    80 g, clostebol + neomicina 45 g), sem a tela dizer por quê;
-  - as linhas de descrição incoerente, escolhidas sem marca: o Dramin B6 de 10 ml (BR0272334-2) e a ferripolimaltose de
-    5 ml (BR0274995-2) intramusculares, que podem ser intravenosos, e a imunoglobulina 0,6 g (BR0396168) intravenosa;
-  - os Produtos de forma errada no cadastro, que saem completos com uma Frase que não serve: "Tomar 15 gotas por via
-    oral" no leite de magnésia cadastrado como "Suspensão oftálmica" (BR0397872), sem o alerta do teto de gotas;
-    "Aplicar 01 comprimido por via oftálmica" na pirenoxina (BR0434130); "Aplicar 01 adesivo por via subcutânea" no
-    etonogestrel (BR0393920); "Introduzir 01 sachê por via vaginal" na benzidamina em pó (BR0292788), que é para ducha.
+- **As vias que ficaram na proposta sem pergunta** (ADR 0015): a furosemida injetável na veia e o glucagon subcutâneo; a
+  morfina 10 mg/ml e a metadona saem sempre bloqueadas pela Notificação de Receita. As decisões do Prescritor de
+  07/12/2026 estão em "O que foi feito". Para mudar uma via, troca-se o valor em `dados/vias-principais.js`; para voltar à
+  via da forma, apaga-se a linha, e `null` deixa o Produto em "Escolha".
 - **Os erros de cadastro que a pesquisa achou no catálogo:**
   - de forma: a beclometasona 250 mcg/dose da rede (BR0267581) está como "Solução oral" e é aerossol (a Via vem certa,
     mas a Unidade de dose sai em ml); a budesonida em "Aerossol bucal" (BR0266699-2) é o aerossol oral; a beclometasona +
@@ -546,7 +542,9 @@ A fazer no código e nos documentos:
   - 13 códigos malformados: 5 com espaço antes do hífen (BR0340195 -1, BR0366861 -2, BR0267418 -1 a -3), 5 com 6 dígitos
     (BR393493, BR038719, BR039680-1 e -3, BR040521), 2 com 8 (BR02715701, BR02667158) e 1 com barra (BR0392113/00111).
 
-  Corrigir pede o CATMAT e o script do ADR 0014.
+  Até a correção, os de forma errada saem com a Unidade de dose da forma do cadastro, como "Tomar 15 gotas por via oral"
+  no leite de magnésia, sem o alerta do teto de gotas (o Prescritor manteve a via deles em 07/12/2026). Corrigir pede o
+  CATMAT e o script do ADR 0014.
 - **As Recomendações do Padrão ficam ao trocar o Produto** (visto na conferência de 07/12/2026, e já era assim antes):
   depois de um Padrão, escolher outro Medicamento mantém as Recomendações dele, que sairiam na Receita do outro. Desde a
   revisão de código de 07/12/2026, a troca deixa ao menos a Via em "Escolha".

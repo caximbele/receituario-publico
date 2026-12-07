@@ -20,10 +20,13 @@ test('todo Produto tem uma Via principal, permitida a ele, salvo os que a tabela
   }
 });
 
+// O null é a decisão de deixar o Produto sem Via principal, e fica na tabela mesmo quando a forma também não daria
+// nenhuma, como no soro fisiológico.
 test('a tabela só traz o que a regra da forma não dá', () => {
   for (const [codigo, v] of Object.entries(viasPrincipais)) {
     assert.ok(produto(codigo), codigo);
-    if (v !== null) assert.ok(viasPermitidas(produto(codigo)).includes(v), codigo);
+    if (v === null) continue;
+    assert.ok(viasPermitidas(produto(codigo)).includes(v), codigo);
     assert.notEqual(viaPrincipal(produto(codigo), {}), v, codigo);
   }
 });
@@ -57,6 +60,8 @@ const CASOS = [
   ['enoxaparina', 'BR0272645', 23],
   ['insulina NPH', 'BR0271157-1', 23],
   ['vancomicina, pela veia como todo injetável sem exceção', 'BR0268541', 17],
+  ['cefazolina, de várias doses por dia, pela veia (decisão do Prescritor de 07/12/2026)', 'BR0268405', 17],
+  ['soro fisiológico em frasco, sem Via principal (decisão do Prescritor de 07/12/2026)', 'BR0371273-5', null],
   ['ceftriaxona IM, que o catálogo só deixa sair pela intramuscular', 'BR0268415', 14],
   ['água destilada, sem Via principal: a via é a do remédio que ela dilui', 'BR0276839-4', null],
   ['colírio', 'BR0271581', 20],
@@ -71,11 +76,12 @@ const CASOS = [
 ];
 for (const [nome, codigo, esperada] of CASOS) test(nome, () => assert.equal(via(codigo), esperada));
 
-// O Padrão traz a Via que o Prescritor escolheu, e ela continua valendo. Só o xampu da pitiríase versicolor, aplicado
-// na pele do corpo, foge da principal do xampu, a capilar.
+// O Padrão traz a Via que o Prescritor escolheu, e ela continua valendo. Só dois fogem da principal: o xampu da
+// pitiríase versicolor, aplicado na pele do corpo, e não no couro cabeludo, e o soro fisiológico da lavagem nasal, que
+// o Prescritor deixou sem Via principal (07/12/2026).
 test('a Via principal concorda com a dos Padrões', () => {
   const diferentes = padroes.filter(({ item }) => via(item.produto) !== item.viaAdministracao).map(({ nome }) => nome);
-  assert.deepEqual(diferentes, ['Cetoconazol xampu 2% (pitiríase versicolor)']);
+  assert.deepEqual(diferentes.sort(), ['Cetoconazol xampu 2% (pitiríase versicolor)', 'Soro fisiológico 0,9% (lavagem nasal)']);
 });
 
 const entrada = (itens) => ({

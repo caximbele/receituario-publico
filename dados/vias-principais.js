@@ -2,7 +2,7 @@
 // Produto e o código da Via de administração (src/produto.js), com o nome dela e o do Produto no comentário; null deixa
 // o Produto sem Via principal, em "Escolha". Veio da pesquisa nas bulas de 07/12/2026
 // (docs/pesquisa/via-principal-pela-bula.md), gravada uma vez por script, e tests/via-principal.test.js confere que
-// cada uma é permitida ao Produto e difere da via da forma: para voltar à via da forma, apague a linha.
+// cada via é permitida ao Produto e difere da via da forma: para voltar à via da forma, apague a linha.
 export default {
   'BR0270597': 14, // Intramuscular: Acetato de betametasona + fosfato dissódico de betametasona 3 + 3 mg/ml — suspensão injetável
   'BR0340138': 23, // Subcutânea: Acetato de cetrorrelix 0,25 mg — pó para solução injetável
@@ -107,7 +107,6 @@ export default {
   'BR0266665': 14, // Intramuscular: Artemeter 80 mg/ml — solução injetável
   'BR0328513': 14, // Intramuscular: Artesunato de sódio 60 mg — pó para solução injetável
   'BR0383436': 23, // Subcutânea: Azacitidina 100 mg — pó para solução injetável
-  'BR0268397': 14, // Intramuscular: Aztreonam 1 g — pó para solução injetável
   'BR0327563': 20, // Oftálmica: Azul de trypan 0,1 % — solução injetável
   'BR0293327': 6, // Dermatológica: Benjoim 20 % — tintura
   'BR0270612': 14, // Intramuscular: Benzilpenicilina benzatina 1.200.000 UI — pó para suspensão injetável
@@ -153,11 +152,6 @@ export default {
   'BR0395721-6': 0, // Oral: Carvão vegetal ativado  — pó
   'BR0395721-7': 0, // Oral: Carvão vegetal ativado  — pó
   'BR0426759': 0, // Oral: Cassia angustifolia + tamarindus indica + cassia fistula + coriandrum sativum + glycyrrhiza glabra 400 + 23,595 + 23,595 + 10,890 + 4,8 mg — gel
-  'BR0268405': 14, // Intramuscular: Cefazolina 1 g — pó para solução injetável
-  'BR0268410': 14, // Intramuscular: Cefotaxima 500 mg — pó liofilizado para solução injetável
-  'BR0268411': 14, // Intramuscular: Cefotaxima 1 g — pó para solução injetável
-  'BR0268412': 14, // Intramuscular: Ceftazidima 1 g — pó para solução injetável
-  'BR0271987': 14, // Intramuscular: Cefuroxima 750 mg — pó para solução injetável
   'BR0397674': 19, // Nasal: Celulose natural inerte 500 mg — pó
   'BR0431319': 4, // Bucal: Cetilpiridínio + benzocaína 0,5 mg/ml + 4 mg/ml — solução
   'BR0340100': 14, // Intramuscular: Cetoprofeno 50 mg/ml — solução injetável
@@ -170,11 +164,11 @@ export default {
   'BR0340167': 14, // Intramuscular: Cimetidina 150 mg/ml — solução injetável
   'BR0374816': 14, // Intramuscular: Cipionato de testosterona 100 mg/ml — solução injetável
   'BR0327794': 20, // Oftálmica: Ciprofloxacino + dexametasona 3,5 + 1 mg/g — pomada
-  'BR0371273-1': 19, // Nasal: Cloreto de sódio 0,9 % — solução
-  'BR0371273-2': 19, // Nasal: Cloreto de sódio 0,9 % — solução
-  'BR0371273-3': 19, // Nasal: Cloreto de sódio 0,9 % estéril — solução
-  'BR0371273-4': 19, // Nasal: Cloreto de sódio 0,9 % estéril — solução
-  'BR0371273-5': 19, // Nasal: Cloreto de sódio 0,9 % estéril — solução
+  'BR0371273-1': null, // Sem Via principal, por decisão do Prescritor: Cloreto de sódio 0,9 % — solução, frasco 100 ml
+  'BR0371273-2': null, // Sem Via principal, por decisão do Prescritor: Cloreto de sódio 0,9 % — solução, frasco 125 ml
+  'BR0371273-3': null, // Sem Via principal, por decisão do Prescritor: Cloreto de sódio 0,9 % estéril — solução, frasco 250 ml
+  'BR0371273-4': null, // Sem Via principal, por decisão do Prescritor: Cloreto de sódio 0,9 % estéril — solução, frasco 500 ml
+  'BR0371273-5': null, // Sem Via principal, por decisão do Prescritor: Cloreto de sódio 0,9 % estéril — solução, frasco 1000 ml
   'BR0394910': 19, // Nasal: Cloreto de sódio 4,5 mg/g — gel
   'BR0394910-1': 19, // Nasal: Cloreto de sódio 4,5 mg/g — gel
   'BR0292788': 27, // Vaginal: Cloridrato de benzidamina 500 mg — pó
@@ -183,8 +177,6 @@ export default {
   'BR0269574': 7, // Epidural: Cloridrato de bupivacaína 0,5 % — solução injetável
   'BR0269574-1': 15, // Intratecal: Cloridrato de bupivacaína 0,5 % — solução injetável
   'BR0269575': 7, // Epidural: Cloridrato de bupivacaína 0,75 % — solução injetável
-  'BR0339846': 14, // Intramuscular: Cloridrato de cefepima 1 g — pó para solução injetável
-  'BR0339847': 14, // Intramuscular: Cloridrato de cefepima 2 g — pó para solução injetável
   'BR0268432': 20, // Oftálmica: Cloridrato de ciprofloxacino 3 mg/g — pomada
   'BR0268069': 14, // Intramuscular: Cloridrato de clorpromazina 5 mg/ml — solução injetável
   'BR0272217': 14, // Intramuscular: Cloridrato de difenidramina 50 mg/ml — solução injetável
@@ -311,8 +303,6 @@ export default {
   'BR0305650': 10, // Inalatória por via oral: Formoterol + budesonida 12 + 400 mcg — cápsula
   'BR0387341': 10, // Inalatória por via oral: Formoterol + budesonida 6 + 200 mcg — cápsula
   'BR0397434': 10, // Inalatória por via oral: Formoterol + budesonida 12 + 200 mcg — cápsula
-  'BR0292419-1': 14, // Intramuscular: Fosfato de clindamicina 150 mg/ml — solução injetável
-  'BR0292419-2': 14, // Intramuscular: Fosfato de clindamicina 150 mg/ml — solução injetável
   'BR0362661-1': 27, // Vaginal: Fosfato de clindamicina 20 mg/g — creme
   'BR0362661-2': 27, // Vaginal: Fosfato de clindamicina 20 mg/g — creme
   'BR0292427': 14, // Intramuscular: Fosfato dissódico de dexametasona 4 mg/ml — solução injetável
@@ -502,7 +492,6 @@ export default {
   'BR0304872': 15, // Intratecal: Sulfato de morfina 0,2 mg/ml — solução injetável
   'BR0420599': 15, // Intratecal: Sulfato de morfina 0,1 mg/ml — solução injetável
   'BR0268523': 23, // Subcutânea: Sulfato de salbutamol 0,5 mg/ml — solução injetável
-  'BR0271578': 14, // Intramuscular: Sulfato de tobramicina 50 mg/ml — solução injetável
   'BR0268528': 14, // Intramuscular: Teicoplanina 400 mg — pó liofilizado para solução injetável
   'BR0268529': 14, // Intramuscular: Teicoplanina 200 mg — sol inj (fr-amp)
   'BR0268532': 14, // Intramuscular: Tenoxicam 20 mg — pó liofilizado para solução injetável
