@@ -44,7 +44,7 @@ const itemDaReceita = ({ numero, uso, partes, justificativa }) => elemento('li',
   ...(justificativa ? [elemento('p', 'pos', `Justificativa: ${justificativa}`)] : []));
 
 // O bloco de uma Via, sem brasão nem logo, igual com 1 e com 2 Vias por folha.
-function blocoDaVia(receita, via) {
+function blocoDaVia(receita, via, rodape) {
   const { cabecalho, paciente, assinatura, marca } = receita;
   const bloco = elemento('article', 'via');
   bloco.setAttribute('aria-label', [receita.tipo, via.rotulo].filter(Boolean).join(', '));
@@ -79,8 +79,9 @@ function blocoDaVia(receita, via) {
         elemento('p', '', assinatura.localEData))),
       ...(receita.camposEmBranco.length ? [so('fim', elemento('div', 'em-branco', ...receita.camposEmBranco.map(blocoEmBranco)))] : []),
       ...(marca ? [so('fim', elemento('p', 'marca', marca))] : []),
-      // O rodapé de toda folha: o nome do paciente e "Folha {n} de {m}", contando as folhas desta Via.
-      linha('rodape', [paciente.nome, elemento('span', 'contagem')])),
+      // O rodapé de toda folha: o nome do paciente e "Folha {n} de {m}", contando as folhas desta Via. O modo sem o
+      // iSaúde sai sem ele (ADR 0016).
+      ...(rodape ? [linha('rodape', [paciente.nome, elemento('span', 'contagem')])] : [])),
   );
   return bloco;
 }
@@ -100,7 +101,8 @@ function blocoNaFolha(bloco, [de, ate], ultima, contagem = 'Folha 1 de 1') {
     ...[...copia.querySelector('.itens').children].filter((_, k) => k < de || k >= ate),
   ];
   for (const el of fora) el.remove();
-  copia.querySelector('.contagem').textContent = contagem;
+  const espaco = copia.querySelector('.contagem');
+  if (espaco) espaco.textContent = contagem;
   return copia;
 }
 
@@ -119,10 +121,10 @@ function cabemNaFolha(blocos) {
 // da Receita lado a lado numa folha A4 paisagem. A Receita simples tem uma Via só: com 1 Via por folha, sai uma vez, na
 // folha retrato; com 2, sai em duas vias iguais, sem rótulo, lado a lado como as outras (decisão do usuário de
 // 26/11/2026). Os avisos dizem que Receita não coube com 2 Vias por folha.
-export function folhasDoImpresso(receitas, viasPorFolha) {
+export function folhasDoImpresso(receitas, viasPorFolha, { rodape = true } = {}) {
   const avisos = [];
   const folhas = receitas.flatMap((receita) => {
-    const daReceita = receita.vias.map((via) => blocoDaVia(receita, via));
+    const daReceita = receita.vias.map((via) => blocoDaVia(receita, via, rodape));
     const blocos = viasPorFolha === 2 && daReceita.length === 1 ? [daReceita[0], daReceita[0]] : daReceita;
     const total = receita.itens.length;
     if (viasPorFolha === 2 && blocos.length === 2) {

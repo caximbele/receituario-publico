@@ -1004,7 +1004,7 @@ $('nao-reconhecidas').addEventListener('click', ({ target }) => {
 
 $('ver-previa').addEventListener('click', () => {
   const resultado = montarOQueSai();
-  const { folhas, avisos } = folhasDoImpresso(resultado.receitas, viasPorFolha());
+  const { folhas, avisos } = folhasDoImpresso(resultado.receitas, viasPorFolha(), { rodape: !semOIsaude() });
   $('avisos-previa').replaceChildren(
     ...(resultado.comErro.length ? [paragrafo('erro', `Erro (${nomeDosItens(resultado.comErro)}): o item com erro não sai, e Imprimir fica desligado até ele ser corrigido, tirado ou desmarcado.`)] : []),
     ...resultado.bloqueios.map((b) => paragrafo('erro', textoDoBloqueio(b))),
@@ -1020,7 +1020,7 @@ $('imprimir').addEventListener('click', () => window.print());
 // O papel leva as folhas da prévia, postas antes de imprimir, também no Ctrl+P. Com um bloqueio, não leva nenhuma.
 window.addEventListener('beforeprint', () => {
   const resultado = montarOQueSai();
-  $('impressao').replaceChildren(...(desligados(resultado) ? [] : folhasDoImpresso(resultado.receitas, viasPorFolha()).folhas));
+  $('impressao').replaceChildren(...(desligados(resultado) ? [] : folhasDoImpresso(resultado.receitas, viasPorFolha(), { rodape: !semOIsaude() }).folhas));
 });
 $('copiar').addEventListener('click', async () => {
   const texto = textoParaColar(montarOQueSai());
