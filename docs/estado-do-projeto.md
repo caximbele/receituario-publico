@@ -34,6 +34,12 @@ decidir se as notas e o relatório da pesquisa entram no repositório (Pendênci
 erros de cadastro que a pesquisa achou no catálogo, o propósito do Nome e do Cargo em "Criar o favorito", a exenatida e
 a somatropina 12 UI (Pendências). Numa sessão nova, o trabalho sai das Pendências ou de um pedido novo dele.
 
+Em 25/12/2026, o Prescritor informou que o Receituário está funcionando perfeitamente no iSaúde, pelo Favorito, e pediu
+o Receituário para quando o iSaúde está fora do ar, com os dados do paciente digitados. O modo sem o iSaúde (ADR 0016)
+está feito, testado, conferido na demonstração e revisto, no branch `receituario-sem-o-isaude`, ainda fora da `main` e
+sem publicar. O próximo passo é dele: conferir o modo na página local e decidir se o branch entra na `main` e é
+publicado (Pendências).
+
 ## A proposta
 
 A auditoria do iSaúde de 12 e 13/11/2026 (`Backup/`, fora do git) mostrou que o receituário do próprio iSaúde não
@@ -519,6 +525,26 @@ Em 07/12/2026, depois da publicação, a pedido do Prescritor:
   publicado (`e8d7c1c`).
 - **Este arquivo**, completado antes de um /clear.
 
+Em 25/12/2026, a pedido do Prescritor, no branch `receituario-sem-o-isaude`:
+
+- **O desenho e o plano** (`docs/superpowers/specs/2026-12-25-receituario-sem-o-isaude-design.md` e
+  `docs/superpowers/plans/2026-12-25-receituario-sem-o-isaude.md`), com as decisões dele: a internet da unidade costuma
+  ficar quando o iSaúde cai, os dados dele e da unidade ficam guardados no navegador, e o impresso sai sem o rodapé.
+- **O modo sem o iSaúde** (ADR 0016): a escolha "Demonstração" ou "Sem o iSaúde" no topo da página aberta direto; o
+  quadro "Seus dados e os da unidade", com Guardar e Apagar deste computador, e "Trocar seus dados" no topo; o quadro
+  "Paciente", com "Novo paciente", que apaga o paciente, os Itens e o texto colado em Renovar. Com os dados guardados, a
+  página abre nesse modo, com o foco no nome do paciente. As regras puras estão em `src/sem-o-isaude.js`, com 5 testes
+  (168 ao todo).
+- Conferido na demonstração, pelo navegador do app, sem erro no console: o que falta nos seus dados, a volta depois de
+  recarregar, o dado estragado ignorado, o navegador que não deixa guardar, a criança sem o quadro Padrões, o Controle
+  Especial bloqueado sem CPF, a prévia sem a marca, o selo e o rodapé (também numa Via de 4 folhas), a troca de modo
+  com Itens na lista, o Texto para colar e a Renovação dele, "Novo paciente" e o `localStorage` só com a chave
+  `receituario.semOIsaude`, sem nada do paciente. A revisão de acessibilidade (rótulos, Tab, foco, alvo de 24 px,
+  contraste, topo sem cobrir o foco e 320 px) passou.
+- **A revisão independente do branch** não achou problema crítico nem importante. Dois menores foram corrigidos: o
+  Sexo sem `autocomplete="off"` (no Firefox, o F5 deixava o sexo do paciente anterior) e o foco na abertura, que ia ao
+  Medicamento. Dois ficaram nas Pendências.
+
 Conferido no iSaúde:
 
 - Em 27/11/2026, o Prescritor confirmou que o Favorito publicado funciona na SOAP e na Renovação de receita (nova e em
@@ -548,8 +574,15 @@ A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, n
   no iSaúde.
 - **"Nova" em "Renovação de receita (nova e em Editar)":** perguntar ao Prescritor o que conferiu, porque o
   Favorito não aceita `/new`.
+- **O modo sem o iSaúde** (branch `receituario-sem-o-isaude`, sem publicar): conferir na página local
+  (`http://localhost:8123/`) e, com o OK, juntar na `main` com `--ff-only` e publicar. Depois, numa queda do iSaúde,
+  conferir na unidade.
 
 A fazer no código e nos documentos:
+
+- **O modo sem o iSaúde, o que a revisão deixou** (25/12/2026): "Trocar seus dados" não tem Cancelar, e o quadro só
+  fecha com Guardar (a Receita continua com os dados guardados, que o topo mostra); "Apagar deste computador" só aparece
+  dentro do quadro, e não no topo, como o desenho dizia.
 
 - **As vias que ficaram na proposta sem pergunta** (ADR 0015): a furosemida injetável na veia e o glucagon subcutâneo; a
   morfina 10 mg/ml e a metadona saem sempre bloqueadas pela Notificação de Receita. As decisões do Prescritor de

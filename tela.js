@@ -1121,6 +1121,8 @@ if (!window.opener) {
   // Com os dados guardados, o computador já é usado sem o iSaúde; sem eles, a página abre na demonstração, como antes.
   $('modo').value = guardado ? 'sem-o-isaude' : 'demonstracao';
   comecar();
+  // Sem o iSaúde, o atendimento começa pelo paciente, e não pelo Medicamento, que fica abaixo dos quadros.
+  if (semOIsaude()) $('digitado.nome').focus();
 }
 else if (performance.getEntriesByType('navigation')[0]?.type === 'reload') mostrarEstado(RECARREGADA, true);
 else esperar();
