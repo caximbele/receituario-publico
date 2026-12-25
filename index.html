@@ -32,6 +32,69 @@
   <main class="tela" id="principal" hidden>
     <!-- O Texto para colar da Receita anterior, copiado da Receita manual no histórico do iSaúde, volta como itens
          (ADR 0008). -->
+    <!-- O modo sem o iSaúde (ADR 0016): os dados do Prescritor e da unidade, guardados neste navegador. Os do paciente
+         nunca são guardados. -->
+    <section class="quadro" id="quadro-meus-dados" aria-labelledby="titulo-meus-dados" hidden>
+      <h2 id="titulo-meus-dados">Seus dados e os da unidade</h2>
+      <div class="grade">
+        <div class="campo largo">
+          <label for="meus.prescritor.nome">Nome</label>
+          <input id="meus.prescritor.nome" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meus.prescritor.conselho">Conselho</label>
+          <input id="meus.prescritor.conselho" spellcheck="false" autocomplete="off" aria-describedby="ajuda-meus-conselho">
+          <p class="ajuda" id="ajuda-meus-conselho">Por exemplo, CRM.</p>
+        </div>
+        <div class="campo">
+          <label for="meus.prescritor.numero">Número</label>
+          <input id="meus.prescritor.numero" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meus.prescritor.uf">UF</label>
+          <input id="meus.prescritor.uf" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="campo largo">
+          <label for="meus.prescritor.cargo">Cargo (opcional)</label>
+          <input id="meus.prescritor.cargo" autocomplete="off">
+        </div>
+        <div class="campo largo">
+          <label for="meus.unidade.nome">Unidade</label>
+          <input id="meus.unidade.nome" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meus.unidade.cnes">CNES</label>
+          <input id="meus.unidade.cnes" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="campo largo">
+          <label for="meus.unidade.endereco">Endereço da unidade</label>
+          <input id="meus.unidade.endereco" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meus.unidade.telefone">Telefone da unidade</label>
+          <input id="meus.unidade.telefone" type="tel" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meus.unidade.municipio">Município</label>
+          <input id="meus.unidade.municipio" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="meus.unidade.uf">UF da unidade</label>
+          <input id="meus.unidade.uf" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="campo largo">
+          <label for="meus.unidade.cabecalho">Cabeçalho</label>
+          <textarea id="meus.unidade.cabecalho" rows="3" autocomplete="off" aria-describedby="ajuda-meus-cabecalho"></textarea>
+          <p class="ajuda" id="ajuda-meus-cabecalho">Uma linha do cabeçalho por linha, como "PREFEITURA MUNICIPAL DE …".</p>
+        </div>
+      </div>
+      <div class="botoes">
+        <button type="button" class="botao primario" id="guardar-meus-dados">Guardar neste computador</button>
+        <button type="button" class="botao" id="apagar-meus-dados">Apagar deste computador</button>
+      </div>
+      <p class="resultado" id="resultado-meus-dados" role="status"></p>
+    </section>
+
     <section class="quadro" aria-labelledby="titulo-renovar">
       <h2 id="titulo-renovar">Renovar</h2>
       <label for="texto-renovar">Texto da Receita anterior</label>

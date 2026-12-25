@@ -2,7 +2,7 @@
 // que não voltaram, chama a Montagem da Receita a cada mudança e redesenha o formulário, a lista e a barra. Nenhuma
 // regra de cálculo, Frase ou separação fica aqui: elas estão em src/. Nada do paciente sai da memória: sem armazenamento do navegador, sem URL e sem arquivo.
 import {
-  montarReceita, unidadesQueServem, unidadeEmBranco, viasPermitidas, viaPrincipal, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
+  montarReceita, dadosQueFaltam, unidadesQueServem, unidadeEmBranco, viasPermitidas, viaPrincipal, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
   UNIDADES_DE_DOSE_DO_TEXTO_LIVRE, UNIDADES_DE_FORNECIMENTO_DO_TEXTO_LIVRE, NOMES_DOS_TIPOS_DE_RECEITA,
 } from './src/montagem.js';
 import { VIAS_DE_ADMINISTRACAO } from './src/produto.js';
@@ -14,6 +14,7 @@ import { folhasDoImpresso } from './impresso.js';
 import { nomeDosItens } from './src/texto.js';
 import { ORIGEM_DO_ISAUDE, doIsaude, lerMensagem } from './src/mensagem.js';
 import { quadroDosPadroes } from './src/padroes.js';
+import { CHAVE_GUARDADA, paraGuardar, lerGuardado } from './src/sem-o-isaude.js';
 import catalogo from './dados/catalogo.js';
 import configuracao from './dados/configuracao.js';
 import demonstracao from './dados/demonstracao.js';
@@ -848,6 +849,62 @@ $('imprimir-todos').addEventListener('change', ({ target }) => {
   }
   atualizar();
 });
+// O modo sem o iSaúde (ADR 0016): o Prescritor e a unidade guardados neste navegador, ou null. O localStorage pode estar
+// bloqueado ou cheio: aí os dados valem só na memória da página, até ela fechar.
+let guardado = null;
+const CAMPOS_DOS_MEUS_DADOS = { prescritor: ['nome', 'conselho', 'numero', 'uf', 'cargo'], unidade: ['nome', 'cnes', 'endereco', 'telefone', 'municipio', 'uf'] };
+const NAO_GUARDA = 'Este navegador não deixa guardar: os dados valem só até fechar a página.';
+
+function lerMeusDados() {
+  const ler = (dono) => Object.fromEntries(CAMPOS_DOS_MEUS_DADOS[dono].map((k) => [k, $(`meus.${dono}.${k}`).value.trim()]));
+  const unidade = ler('unidade');
+  unidade.cabecalho = $('meus.unidade.cabecalho').value.split('\n').map((linha) => linha.trim()).filter(Boolean);
+  return { prescritor: ler('prescritor'), unidade };
+}
+
+function mostrarMeusDados(dados) {
+  for (const [dono, chaves] of Object.entries(CAMPOS_DOS_MEUS_DADOS)) {
+    for (const k of chaves) $(`meus.${dono}.${k}`).value = dados?.[dono][k] ?? '';
+  }
+  $('meus.unidade.cabecalho').value = dados?.unidade.cabecalho.join('\n') ?? '';
+}
+
+// Guarda só com nada faltando, pela mesma conferência da Montagem e de "Criar o favorito"; o foco vai ao 1º que falta.
+function guardarMeusDados() {
+  const dados = lerMeusDados();
+  // demonstracao: true deixa de fora o nome do paciente, que não é deste quadro.
+  const faltam = dadosQueFaltam({ ...dados, paciente: {}, demonstracao: true });
+  if (faltam.length) {
+    $('resultado-meus-dados').textContent = faltam.map(({ mensagem }) => mensagem).join(' ');
+    $(`meus.${faltam[0].campo}`).focus();
+    return;
+  }
+  guardado = dados;
+  try {
+    localStorage.setItem(CHAVE_GUARDADA, paraGuardar(dados));
+    $('resultado-meus-dados').textContent = 'Guardado neste computador.';
+  } catch {
+    $('resultado-meus-dados').textContent = NAO_GUARDA;
+  }
+  mostrarTopo();
+  atualizar();
+}
+
+function apagarMeusDados() {
+  guardado = null;
+  try {
+    localStorage.removeItem(CHAVE_GUARDADA);
+  } catch {
+    // Sem acesso ao localStorage, nada foi guardado nele.
+  }
+  mostrarMeusDados(null);
+  $('resultado-meus-dados').textContent = 'Apagado deste computador.';
+  mostrarTopo();
+  atualizar();
+}
+
+$('guardar-meus-dados').addEventListener('click', guardarMeusDados);
+$('apagar-meus-dados').addEventListener('click', apagarMeusDados);
 $('paciente-ficticio').addEventListener('change', () => {
   mostrarTopo();
   atualizar();
@@ -994,6 +1051,14 @@ function esperar() {
   window.opener.postMessage({ tipo: 'pronto' }, ORIGEM_DO_ISAUDE);
 }
 
-if (!window.opener) comecar();
+if (!window.opener) {
+  try {
+    guardado = lerGuardado(localStorage.getItem(CHAVE_GUARDADA));
+  } catch {
+    guardado = null;
+  }
+  mostrarMeusDados(guardado);
+  comecar();
+}
 else if (performance.getEntriesByType('navigation')[0]?.type === 'reload') mostrarEstado(RECARREGADA, true);
 else esperar();
