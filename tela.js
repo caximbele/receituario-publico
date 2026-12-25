@@ -14,7 +14,7 @@ import { folhasDoImpresso } from './impresso.js';
 import { nomeDosItens } from './src/texto.js';
 import { ORIGEM_DO_ISAUDE, doIsaude, lerMensagem } from './src/mensagem.js';
 import { quadroDosPadroes } from './src/padroes.js';
-import { CHAVE_GUARDADA, paraGuardar, lerGuardado } from './src/sem-o-isaude.js';
+import { CHAVE_GUARDADA, paraGuardar, lerGuardado, pacienteDigitado } from './src/sem-o-isaude.js';
 import catalogo from './dados/catalogo.js';
 import configuracao from './dados/configuracao.js';
 import demonstracao from './dados/demonstracao.js';
@@ -61,11 +61,29 @@ const textoDoBloqueio = ({ itens: posicoes, mensagem }) => `Bloqueio (${nomeDosI
 
 // O que o Favorito mandou, já conferido por lerMensagem: { paciente, prescritor, unidade, lidoEm }, ou null.
 let recebido = null;
+// O modo sem o iSaúde (ADR 0016): o Prescritor e a unidade guardados neste navegador, ou null. O localStorage pode estar
+// bloqueado ou cheio: aí os dados valem só na memória da página, até ela fechar.
+let guardado = null;
+// O quadro dos dados do Prescritor aberto por "Trocar seus dados", com dados já guardados.
+let trocandoMeusDados = false;
+
+// O modo sem o iSaúde (ADR 0016): só com a página aberta direto, nunca pelo Favorito.
+const semOIsaude = () => !recebido && $('modo').value === 'sem-o-isaude';
+const CAMPOS_DO_PACIENTE = ['nome', 'nascimento', 'sexo', 'cns', 'cpf', 'endereco', 'contato'];
 
 // O único lugar de onde vêm o paciente, o Prescritor e a unidade: do Favorito, pelo postMessage, ou, com a página
-// aberta direto, da demonstração, com o paciente fictício escolhido no topo.
+// aberta direto, do modo sem o iSaúde, com o paciente digitado e os dados guardados, ou da demonstração, com o
+// paciente fictício escolhido no topo.
 function atendimento() {
   if (recebido) return { ...recebido, demonstracao: false };
+  if (semOIsaude()) {
+    return {
+      paciente: pacienteDigitado(Object.fromEntries(CAMPOS_DO_PACIENTE.map((k) => [k, $(`digitado.${k}`).value]))),
+      prescritor: guardado?.prescritor ?? {},
+      unidade: guardado?.unidade ?? { cabecalho: [] },
+      demonstracao: false,
+    };
+  }
   const paciente = demonstracao.pacientes.find((p) => p.id === $('paciente-ficticio').value) ?? {};
   return { paciente, prescritor: demonstracao.prescritor, unidade: demonstracao.unidade, demonstracao: true };
 }
@@ -159,6 +177,11 @@ function mostrarTopo() {
   ]);
   $('selo').hidden = !demo;
   $('bloco-paciente-ficticio').hidden = !demo;
+  $('bloco-modo').hidden = Boolean(recebido);
+  $('quadro-paciente').hidden = !semOIsaude();
+  // O quadro dos dados do Prescritor abre sem nada guardado, ou com "Trocar seus dados".
+  $('quadro-meus-dados').hidden = !semOIsaude() || (Boolean(guardado) && !trocandoMeusDados);
+  $('trocar-meus-dados').hidden = !semOIsaude() || !$('quadro-meus-dados').hidden;
   const { mostrar, alerta } = quadroDosPadroes(paciente.nascimento, hoje());
   $('quadro-padroes').hidden = !mostrar;
   $('alerta-padroes').textContent = alerta ?? '';
@@ -849,9 +872,6 @@ $('imprimir-todos').addEventListener('change', ({ target }) => {
   }
   atualizar();
 });
-// O modo sem o iSaúde (ADR 0016): o Prescritor e a unidade guardados neste navegador, ou null. O localStorage pode estar
-// bloqueado ou cheio: aí os dados valem só na memória da página, até ela fechar.
-let guardado = null;
 const CAMPOS_DOS_MEUS_DADOS = { prescritor: ['nome', 'conselho', 'numero', 'uf', 'cargo'], unidade: ['nome', 'cnes', 'endereco', 'telefone', 'municipio', 'uf'] };
 const NAO_GUARDA = 'Este navegador não deixa guardar: os dados valem só até fechar a página.';
 
@@ -882,12 +902,20 @@ function guardarMeusDados() {
   guardado = dados;
   try {
     localStorage.setItem(CHAVE_GUARDADA, paraGuardar(dados));
-    $('resultado-meus-dados').textContent = 'Guardado neste computador.';
+    // Guardado, o quadro fecha, e o foco vai ao paciente; o anúncio diz o que aconteceu ao leitor de tela.
+    trocandoMeusDados = false;
+    $('resultado-meus-dados').textContent = '';
   } catch {
+    // Sem guardar, o quadro fica aberto com o aviso.
+    trocandoMeusDados = true;
     $('resultado-meus-dados').textContent = NAO_GUARDA;
   }
   mostrarTopo();
   atualizar();
+  if (!trocandoMeusDados) {
+    $('digitado.nome').focus();
+    anunciarLista('Seus dados foram guardados neste computador.');
+  }
 }
 
 function apagarMeusDados() {
@@ -903,8 +931,39 @@ function apagarMeusDados() {
   atualizar();
 }
 
+// O próximo atendimento começa sem o paciente, os Itens e as linhas coladas do anterior.
+function novoPaciente() {
+  for (const k of CAMPOS_DO_PACIENTE) $(`digitado.${k}`).value = '';
+  itens.length = 0;
+  naoReconhecidas.length = 0;
+  $('texto-renovar').value = '';
+  $('resultado-renovar').textContent = '';
+  mostrarNaoReconhecidas();
+  mostrarTopo();
+  limpar();
+  $('digitado.nome').focus();
+  anunciarLista('Paciente e itens apagados.');
+}
+
 $('guardar-meus-dados').addEventListener('click', guardarMeusDados);
 $('apagar-meus-dados').addEventListener('click', apagarMeusDados);
+$('trocar-meus-dados').addEventListener('click', () => {
+  trocandoMeusDados = true;
+  mostrarTopo();
+  $('meus.prescritor.nome').focus();
+});
+$('novo-paciente').addEventListener('click', novoPaciente);
+// O paciente digitado muda o topo, o quadro Padrões e a Receita a cada tecla, como a troca do paciente fictício.
+for (const evento of ['input', 'change']) {
+  $('quadro-paciente').addEventListener(evento, () => {
+    mostrarTopo();
+    atualizar();
+  });
+}
+$('modo').addEventListener('change', () => {
+  mostrarTopo();
+  atualizar();
+});
 $('paciente-ficticio').addEventListener('change', () => {
   mostrarTopo();
   atualizar();
@@ -1058,6 +1117,8 @@ if (!window.opener) {
     guardado = null;
   }
   mostrarMeusDados(guardado);
+  // Com os dados guardados, o computador já é usado sem o iSaúde; sem eles, a página abre na demonstração, como antes.
+  $('modo').value = guardado ? 'sem-o-isaude' : 'demonstracao';
   comecar();
 }
 else if (performance.getEntriesByType('navigation')[0]?.type === 'reload') mostrarEstado(RECARREGADA, true);

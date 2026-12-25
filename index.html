@@ -15,6 +15,14 @@
   <header class="topo tela">
     <h1>Receituário</h1>
     <p class="selo" id="selo" hidden>Demonstração: dados fictícios, sem valor como receita</p>
+    <!-- Só com a página aberta direto: a demonstração ou o modo sem o iSaúde (ADR 0016). -->
+    <div class="campo" id="bloco-modo" hidden>
+      <label for="modo">Modo</label>
+      <select id="modo">
+        <option value="demonstracao">Demonstração</option>
+        <option value="sem-o-isaude">Sem o iSaúde</option>
+      </select>
+    </div>
     <div class="campo" id="bloco-paciente-ficticio" hidden>
       <label for="paciente-ficticio">Paciente fictício</label>
       <select id="paciente-ficticio"></select>
@@ -23,6 +31,7 @@
       <p id="topo-paciente"></p>
       <p id="topo-atendimento"></p>
     </div>
+    <button type="button" class="botao" id="trocar-meus-dados" hidden>Trocar seus dados</button>
   </header>
 
   <!-- Aberta pelo Favorito: a espera pelos dados do iSaúde ou o motivo de eles não terem chegado. -->
@@ -93,6 +102,47 @@
         <button type="button" class="botao" id="apagar-meus-dados">Apagar deste computador</button>
       </div>
       <p class="resultado" id="resultado-meus-dados" role="status"></p>
+    </section>
+
+    <!-- O modo sem o iSaúde: o paciente digitado, que só vive na memória da página. autocomplete="off" para o Chrome
+         não oferecer o paciente anterior. -->
+    <section class="quadro" id="quadro-paciente" aria-labelledby="titulo-paciente" hidden>
+      <h2 id="titulo-paciente">Paciente</h2>
+      <div class="grade">
+        <div class="campo largo">
+          <label for="digitado.nome">Nome</label>
+          <input id="digitado.nome" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="digitado.nascimento">Data de nascimento</label>
+          <input id="digitado.nascimento" type="date" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="digitado.sexo">Sexo</label>
+          <select id="digitado.sexo">
+            <option value="">Escolha</option>
+            <option>Feminino</option>
+            <option>Masculino</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="digitado.cpf">CPF</label>
+          <input id="digitado.cpf" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="digitado.cns">CNS</label>
+          <input id="digitado.cns" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="campo largo">
+          <label for="digitado.endereco">Endereço</label>
+          <input id="digitado.endereco" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="digitado.contato">Contato</label>
+          <input id="digitado.contato" type="tel" autocomplete="off">
+        </div>
+      </div>
+      <div class="botoes"><button type="button" class="botao" id="novo-paciente">Novo paciente</button></div>
     </section>
 
     <section class="quadro" aria-labelledby="titulo-renovar">
