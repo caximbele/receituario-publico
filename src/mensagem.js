@@ -11,7 +11,7 @@ export const doIsaude = (evento, opener) => Boolean(opener) && evento.source ===
 
 // As chaves de texto de cada parte da mensagem (plano da Fase 3, "A mensagem"). O `cabecalho` da unidade é uma lista e
 // é conferido à parte.
-const CHAVES = {
+export const CHAVES = {
   lido: ['nome', 'nascimento', 'sexo', 'cns', 'cpf'],
   cadastro: ['municipio', 'logradouro', 'numero', 'complemento', 'bairro', 'telefone', 'celular', 'outrosTelefones'],
   prescritor: ['nome', 'conselho', 'numero', 'uf', 'cargo'],
@@ -24,9 +24,15 @@ const SEXO = { female: 'Feminino', male: 'Masculino' };
 const FORMATO = 'Os dados do favorito vieram num formato que a página não conhece. Recrie o favorito na página Criar o favorito.';
 const VERSAO = 'Este favorito é de outra versão. Recrie o favorito na página Criar o favorito.';
 
-const soTextos = (parte, chaves) => typeof parte === 'object' && parte !== null && chaves.every((k) => typeof parte[k] === 'string');
+export const soTextos = (parte, chaves) => typeof parte === 'object' && parte !== null && chaves.every((k) => typeof parte[k] === 'string');
 // Só as chaves conhecidas: o que mais vier na mensagem não chega à Montagem.
-const soAs = (parte, chaves) => Object.fromEntries(chaves.map((k) => [k, parte[k]]));
+export const soAs = (parte, chaves) => Object.fromEntries(chaves.map((k) => [k, parte[k]]));
+
+// O CNS de 15 dígitos sai em grupos, "000 0000 0000 0000"; qualquer outro, como veio.
+export function mascararCns(cns) {
+  const digitos = cns.replace(/\s/g, '');
+  return /^\d{15}$/.test(digitos) ? digitos.replace(/^(\d{3})(\d{4})(\d{4})(\d{4})$/, '$1 $2 $3 $4') : cns;
+}
 
 // O paciente no formato da entrada da `montarReceita`, com '' no que falta. O Favorito nunca inventa, e esta conversão
 // também não: o que não está no formato esperado fica vazio (a data) ou como lido (o CNS).
@@ -37,12 +43,11 @@ export function pacienteDoLido(lido) {
   const depois = nome.indexOf(' - ');
   const [, dia, mes, ano] = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(nascimento) ?? [];
   const data = ano ? `${ano}-${mes}-${dia}` : '';
-  const digitos = cns.replace(/\s/g, '');
   return {
     nome: lido.tela !== 'renovacao' && depois >= 0 ? nome.slice(depois + 3).trim() : nome,
     nascimento: data && dataExiste(data) ? data : '',
     sexo: SEXO[sexo] ?? sexo,
-    cns: /^\d{15}$/.test(digitos) ? digitos.replace(/^(\d{3})(\d{4})(\d{4})(\d{4})$/, '$1 $2 $3 $4') : cns,
+    cns: mascararCns(cns),
     cpf,
     // Sem o logradouro, não há endereço: só o município ou o bairro não bastam, e o alerta do endereço aparece
     // (decisão do usuário de 19/11/2026, etapa 22).
