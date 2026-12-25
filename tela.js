@@ -1,6 +1,7 @@
 // A tela do Receituário, em JavaScript puro (spec da Fase 2, seção 2). Ela guarda a lista de itens e as linhas coladas
 // que não voltaram, chama a Montagem da Receita a cada mudança e redesenha o formulário, a lista e a barra. Nenhuma
 // regra de cálculo, Frase ou separação fica aqui: elas estão em src/. Nada do paciente sai da memória: sem armazenamento do navegador, sem URL e sem arquivo.
+// Só o modo sem o iSaúde guarda no navegador, e só os dados do Prescritor e da unidade (ADR 0016).
 import {
   montarReceita, dadosQueFaltam, unidadesQueServem, unidadeEmBranco, viasPermitidas, viaPrincipal, temDuracao, notificacao, CONDICOES_SE_NECESSARIO, TODAS_AS_VIAS,
   UNIDADES_DE_DOSE_DO_TEXTO_LIVRE, UNIDADES_DE_FORNECIMENTO_DO_TEXTO_LIVRE, NOMES_DOS_TIPOS_DE_RECEITA,

@@ -71,6 +71,11 @@ A tela do iSaúde em que o Favorito é clicado: a SOAP da atenção básica, a R
 de Consultório").
 _Avoid_: prontuário, ficha
 
+**Modo sem o iSaúde**:
+O modo da página aberta direto, sem o Favorito, para quando o iSaúde está fora do ar: o Prescritor digita o paciente, e os
+dados dele e da unidade ficam guardados no navegador (ADR 0016). O paciente nunca é guardado.
+_Avoid_: modo offline (a página precisa da internet)
+
 **Estabelecimento**:
 A unidade de saúde em que o profissional está logado, mostrada no topo do iSaúde antes do " - Setor".
 _Avoid_: almoxarifado, warehouse, setor

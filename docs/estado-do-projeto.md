@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 07/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0015. Ao
+Atualizado em 25/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0016. Ao
 fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 
 ## Onde paramos
@@ -54,13 +54,15 @@ O Receituário resolve isso sem mexer no iSaúde:
 - os Padrões e a busca deles poupam a digitação dos medicamentos de uso comum, e o Prescritor confere cada um antes de
   acrescentá-lo.
 
-Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
+Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede. Só o modo sem o iSaúde guarda no navegador, e só os
+dados do Prescritor e da unidade (ADR 0016).
 
 ## Os objetivos
 
 - **O Receituário:** uma página estática que monta e imprime a Receita de alta a partir do paciente aberto no iSaúde,
   com as regras das normas sanitárias: Tipo de receituário, Quantidade a dispensar e Vias. Nada do paciente sai da
-  memória da página: sem armazenamento, sem URL e sem rede (a política da página tem `connect-src 'none'`).
+  memória da página: sem armazenamento, sem URL e sem rede (a política da página tem `connect-src 'none'`). No modo sem
+  o iSaúde, só os dados do Prescritor e da unidade ficam no navegador (ADR 0016).
 - **O prescritor da UPA** (26 e 27/11/2026, publicado; conferido pelo Prescritor na UAI em 04/12/2026): levar o
   Receituário à tela de atendimento da UPA, a "UAI" (Setor UAI PIEDADE da UPA de Brumadinho), com o quadro Padrões, que
   traz os medicamentos de uso comum com Dose, Posologia, duração e Quantidade definidas pelo Prescritor. Os Padrões são
@@ -74,6 +76,9 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
   Unidades de dose só com as que servem ao Produto.
 - **A Via principal** (07/12/2026, ADR 0015; publicado; no iSaúde ainda a conferir): escolhido o Produto, a Via de administração
   já vem com a que a bula registrada na ANVISA dá como única ou principal, e o Prescritor a confere.
+- **O modo sem o iSaúde** (25/12/2026, ADR 0016; no branch `receituario-sem-o-isaude`, ainda sem publicar): com o iSaúde
+  fora do ar e a internet funcionando, a página aberta direto monta a Receita com o paciente digitado e os dados do
+  Prescritor e da unidade guardados no navegador. O impresso sai sem a marca, o selo e o rodapé.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
   pediatria continua no Novo item, com a dose digitada pelo Prescritor, como sempre.
 
@@ -98,6 +103,7 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `src/padroes.js` | Quando o quadro Padrões aparece (`quadroDosPadroes`). |
 | `src/mensagem.js` | A mensagem do Favorito: telas aceitas (`TELAS`), sexo por extenso, nome sem o prontuário. |
 | `src/renovacao.js`, `src/texto-para-colar.js` | A Renovação e o Texto para colar. |
+| `src/sem-o-isaude.js` | O modo sem o iSaúde (ADR 0016): o paciente digitado no formato do Favorito e o que se guarda no navegador e se lê de volta. |
 | `src/busca.js`, `src/produto.js`, `src/texto.js`, `src/datas.js`, `src/folhas.js` | Busca de Produtos e de Padrões, nome do Produto, números e plurais, datas e idade, folhas do impresso. |
 | `impresso.js` | O impresso: Vias e folhas. |
 | `favorito.js` | O Favorito, que roda dentro do iSaúde. Não pode ter `import`: a página "Criar o favorito" o transforma em link pelo `toString()`. |
@@ -113,8 +119,8 @@ Nada do paciente fica gravado: sem armazenamento, sem URL e sem rede.
 | `research_notes/Via de administração principal pela bula/`, `reports/` | As notas dos seis pesquisadores e o relatório original da pesquisa nas bulas (skill deep-research, 07/12/2026). Ficam fora do git, sem estar no `.git/info/exclude`: um `git add -A` os publicaria. O Prescritor decide se entram no repositório, onde ficam públicos. A cópia do relatório que vale para o projeto é a de `docs/pesquisa/`. |
 | `docs/superpowers/plans/2026-11-26-prescritor-da-upa.md` | O plano do prescritor da UPA, já executado e conferido pelo Prescritor na UAI em 04/12/2026 (os passos não foram marcados). |
 | `docs/superpowers/plans/2026-12-04-linhas-recusadas-do-catalogo.md` | O plano das linhas recusadas do catálogo (ADR 0014), executado de 04 a 06/12/2026, uma Task por sessão, com os passos feitos marcados. |
-| `tests/` | Os testes do motor, do catálogo, da lista de Unidades de dose, da Via principal, dos Padrões e da busca deles, da mensagem e do Favorito (`node:test`). |
-| `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0015). |
+| `tests/` | Os testes do motor, do catálogo, da lista de Unidades de dose, da Via principal, dos Padrões e da busca deles, da mensagem, do modo sem o iSaúde e do Favorito (`node:test`). |
+| `CONTEXT.md`, `docs/adr/` | O glossário e as decisões (ADRs 0009 a 0016). |
 | `docs/estado-do-projeto.md` | Este arquivo. |
 | `.claude/launch.json` | O servidor local na porta 8123. Fica fora do git (`.git/info/exclude`). |
 | `Backup/` | A auditoria do iSaúde de 12 e 13/11/2026 (como o iSaúde gera os PDFs, os achados, as amostras). Fica fora do git (`/Backup/` no `.git/info/exclude` deste computador). Para entendê-la, ler primeiro `Backup/README.md` e `Backup/CONTEXTO-PARA-CLAUDE.md`. |
@@ -631,7 +637,7 @@ A fazer no código e nos documentos:
 - **O GitHub Pages é público:** `docs/` e `CONTEXT.md` ficam públicos no push. Nenhum dado de paciente real, nem do
   Prescritor, entra no repositório. A pasta `Backup/` (a auditoria do iSaúde de 12 e 13/11/2026) nunca entra no git.
 - **O estilo:** texto de tela, de documento e de commit em português, com os termos do `CONTEXT.md`. Commit de uma
-  frase, sem prefixo. O próximo ADR é o 0016.
+  frase, sem prefixo. O próximo ADR é o 0017.
 - **As decisões clínicas são do Prescritor:** Doses, Posologias, durações, Quantidades fixas, as Vias principais e o
   que entra ou sai do catálogo. Mostrar a fonte (bula, literatura, CATMAT) e deixar a escolha com ele. Os logins, no iSaúde e no GitHub,
   também são dele.
