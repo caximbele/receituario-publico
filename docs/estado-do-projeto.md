@@ -36,9 +36,10 @@ a somatropina 12 UI (Pendências). Numa sessão nova, o trabalho sai das Pendên
 
 Em 25/12/2026, o Prescritor informou que o Receituário está funcionando perfeitamente no iSaúde, pelo Favorito, e pediu
 o Receituário para quando o iSaúde está fora do ar, com os dados do paciente digitados. O modo sem o iSaúde (ADR 0016)
-está feito, testado, conferido na demonstração e revisto, no branch `receituario-sem-o-isaude`, ainda fora da `main` e
-sem publicar. O próximo passo é dele: conferir o modo na página local e decidir se o branch entra na `main` e é
-publicado (Pendências).
+está feito, testado, conferido na demonstração e revisto. Em 31/12/2026, a pedido dele, o branch
+`receituario-sem-o-isaude` foi juntado na `main` e publicado (`234f807`). O Favorito não precisa ser recriado, porque o
+`favorito.js` não mudou. O próximo passo é dele: conferir o modo na página publicada e, numa queda do iSaúde, na unidade
+(Pendências).
 
 ## A proposta
 
@@ -82,7 +83,7 @@ dados do Prescritor e da unidade (ADR 0016).
   Unidades de dose só com as que servem ao Produto.
 - **A Via principal** (07/12/2026, ADR 0015; publicado; no iSaúde ainda a conferir): escolhido o Produto, a Via de administração
   já vem com a que a bula registrada na ANVISA dá como única ou principal, e o Prescritor a confere.
-- **O modo sem o iSaúde** (25/12/2026, ADR 0016; no branch `receituario-sem-o-isaude`, ainda sem publicar): com o iSaúde
+- **O modo sem o iSaúde** (25/12/2026, ADR 0016; publicado em 31/12/2026, `234f807`): com o iSaúde
   fora do ar e a internet funcionando, a página aberta direto monta a Receita com o paciente digitado e os dados do
   Prescritor e da unidade guardados no navegador. O impresso sai sem a marca, o selo e o rodapé.
 - **Fora do escopo:** a Prescrição de uso interno (ADR 0010) e a pediatria por peso ou idade nos Padrões (versão 2). A
@@ -544,6 +545,10 @@ Em 25/12/2026, a pedido do Prescritor, no branch `receituario-sem-o-isaude`:
 - **A revisão independente do branch** não achou problema crítico nem importante. Dois menores foram corrigidos: o
   Sexo sem `autocomplete="off"` (no Firefox, o F5 deixava o sexo do paciente anterior) e o foco na abertura, que ia ao
   Medicamento. Dois ficaram nas Pendências.
+- **A publicação**, em 31/12/2026, a pedido do Prescritor: o branch entrou na `main` com `--ff-only`, e o push levou o
+  GitHub de `39ea24e` a `234f807`. Conferido com `curl` nos arquivos publicados (`src/sem-o-isaude.js`, o quadro do
+  paciente, "Novo paciente", o impresso sem o rodapé e `mascararCns`) e na página publicada: o modo "Sem o iSaúde" abre
+  os dois quadros, sem o selo, e o console não tem erro. O `favorito.js` publicado é igual ao local.
 
 Conferido no iSaúde:
 
@@ -574,9 +579,9 @@ A conferir no iSaúde, pelo Prescritor. Registrar só o que funcionou ou não, n
   no iSaúde.
 - **"Nova" em "Renovação de receita (nova e em Editar)":** perguntar ao Prescritor o que conferiu, porque o
   Favorito não aceita `/new`.
-- **O modo sem o iSaúde** (branch `receituario-sem-o-isaude`, sem publicar): conferir na página local
-  (`http://localhost:8123/`) e, com o OK, juntar na `main` com `--ff-only` e publicar. Depois, numa queda do iSaúde,
-  conferir na unidade.
+- **O modo sem o iSaúde** (publicado em 31/12/2026, `234f807`): abrir a página publicada direto, sem o Favorito, e
+  conferir em "Sem o iSaúde" os seus dados guardados, o paciente digitado e o impresso sem o rodapé. Numa queda do
+  iSaúde, conferir na unidade. Se a página abrir sem as mudanças, recarregar com Ctrl+F5.
 
 A fazer no código e nos documentos:
 
