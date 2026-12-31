@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 25/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0016. Ao
+Atualizado em 31/12/2026. Numa sessão nova, leia este arquivo, o `CONTEXT.md` (glossário) e os ADRs 0009 a 0016. Ao
 fim de cada tarefa, atualize as seções "O que foi feito" e "Pendências".
 
 ## Onde paramos
@@ -39,7 +39,9 @@ o Receituário para quando o iSaúde está fora do ar, com os dados do paciente 
 está feito, testado, conferido na demonstração e revisto. Em 31/12/2026, a pedido dele, o branch
 `receituario-sem-o-isaude` foi juntado na `main` e publicado (`234f807`). O Favorito não precisa ser recriado, porque o
 `favorito.js` não mudou. O próximo passo é dele: conferir o modo na página publicada e, numa queda do iSaúde, na unidade
-(Pendências).
+(Pendências). Não há trabalho pela metade nem branch aberto. Ele não disse se, ao informar que tudo funciona,
+conferiu a Via principal e a ceftriaxona IM, que continuam nas Pendências; perguntar. Numa sessão nova, o trabalho sai
+das Pendências ou de um pedido novo dele.
 
 ## A proposta
 
@@ -163,16 +165,28 @@ dados do Prescritor e da unidade (ADR 0016).
   clique duplo é engolido (`engolirCliqueDuplo`). `medirFolga` põe na folga de rolagem do foco a altura do topo e da
   barra fixos, mais 45 px; ela roda no fim de `atualizar()` e quando eles mudam de altura.
 - **O impresso** (`impresso.js`) mede a altura no papel para repartir as Vias em folhas (A4 retrato, ou 2 Vias lado a
-  lado em A4 paisagem).
+  lado em A4 paisagem). `folhasDoImpresso(receitas, viasPorFolha, { rodape })` deixa o rodapé de fora no modo sem o
+  iSaúde, e a medida das folhas já é feita sem ele.
+- **O modo sem o iSaúde** (ADR 0016): `atendimento()`, em `tela.js`, tem três caminhos, nesta ordem: o Favorito
+  (`recebido`), o modo sem o iSaúde (`semOIsaude()`, com a página aberta direto e o `#modo` em "Sem o iSaúde") e a
+  demonstração. No modo, o paciente vem de `pacienteDigitado` (os campos `digitado.*`), e o Prescritor e a unidade vêm
+  de `guardado`, lido do `localStorage` (`CHAVE_GUARDADA`, `receituario.semOIsaude`) por `lerGuardado`, que confere os
+  textos como `lerMensagem` confere a mensagem do Favorito. `paraGuardar` só leva o Prescritor e a unidade. O
+  `localStorage` só é lido sem `window.opener` e fica sempre num `try`. O quadro dos seus dados (`meus.*`) abre sem nada
+  guardado ou com "Trocar seus dados" (`trocandoMeusDados`); `novoPaciente` limpa o paciente, os Itens e o Renovar. A
+  marca e o selo saem da Montagem só com `demonstracao: true`, que o modo não passa.
 - **Conferir na página:** a demonstração (página aberta sem o Favorito) tem 3 pacientes fictícios, todos com data de
-  nascimento; o caso sem data só aparece com o Favorito.
+  nascimento; o caso sem data só aparece com o Favorito no modo de sempre, e no modo sem o iSaúde basta deixar a data em
+  branco. O modo sem o iSaúde se confere escolhendo-o no topo; os dados de teste guardados no `localStorage` de
+  `localhost:8123` ou da página publicada se apagam com "Apagar deste computador" (ou
+  `localStorage.removeItem('receituario.semOIsaude')` no console).
 
 ## Como rodar, testar e publicar
 
 - **Rodar:** o servidor "receituario" do `.claude/launch.json`, em `http://localhost:8123/`. Os módulos ES não carregam
   em `file://`. O `.claude/` fica só neste computador (`.git/info/exclude`); num clone novo, qualquer servidor HTTP
   estático na porta 8123 serve, de preferência sem cache.
-- **Testar:** `node --test tests/` (Node 26). Em 07/12/2026 eram 163 testes, todos passando.
+- **Testar:** `node --test tests/` (Node 26). Em 31/12/2026 eram 168 testes, todos passando.
 - **O Favorito:** a regra fica em `favorito.js`; os testes simulam os globais do navegador em `tests/favorito.test.js`.
   No iSaúde, ele se confere rodando o mesmo código pelo console da página, com `alert` interceptado e `window.open`
   trocado por uma função que devolve `null`: o código para nas conferências de tela, nome e unidade, sem abrir a
@@ -200,6 +214,11 @@ dados do Prescritor e da unidade (ADR 0016).
   Montagem, a Receita antiga contra a nova), e só quem coordenava usou a extensão, para eles não disputarem a aba. O que
   muda a Dose de uma insulina pede atenção à parte: o teto dela é em UI. Na da Via principal, também de 07/12/2026, foi
   igual: os verificadores montaram as Receitas por script, e só quem coordenava usou o navegador do app.
+- **Uma funcionalidade nova** (como o modo sem o iSaúde, de 25 a 31/12/2026): primeiro as perguntas com opções ao
+  Prescritor e o desenho em `docs/superpowers/specs/`, aprovado por ele; depois o plano em `docs/superpowers/plans/`,
+  com Tasks pequenas, testes primeiro no que é de `src/` e conferência no navegador no que é da tela; a execução num
+  branch próprio, com um commit por Task; e, no fim, uma revisão só, por um agente novo, do branch inteiro. Só depois do
+  "Juntar e publicar" dele o branch entra na `main` com `--ff-only` e vai para o GitHub.
 - **Depois de publicar uma mudança em `favorito.js`:** o Prescritor recria o Favorito na página "Criar o favorito",
   recarregada com Ctrl+F5, e apaga o antigo. O link leva o código dentro, e o Favorito antigo continua com o código
   antigo.
